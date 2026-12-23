@@ -49,7 +49,10 @@
   <header class="sticky top-0 z-30 glass border-b border-amber-500/20">
     <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <span class="h-2.5 w-2.5 rounded-full bg-amber-400 shrink-0"></span>
+        <button type="button" id="btnToqueAdmin" onclick="toqueSecretoAdmin()" title="Admin"
+          class="h-4 w-4 rounded-full bg-amber-400/20 flex items-center justify-center shrink-0">
+          <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+        </button>
         <span id="badgeOcasion" class="text-xs font-semibold uppercase tracking-wider text-amber-300 truncate">Aniversario</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -170,7 +173,12 @@
           <h3 class="text-base font-bold text-white">Editor por persona</h3>
           <p class="text-slate-400">ID activo: <code id="etiquetaIdAdmin" class="text-amber-300"></code></p>
         </div>
-        <button type="button" onclick="toggleEditor(false)" class="text-2xl text-slate-400">&times;</button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="salirModoAdmin()" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">
+            Salir admin
+          </button>
+          <button type="button" onclick="toggleEditor(false)" class="text-2xl text-slate-400">&times;</button>
+        </div>
       </div>
 
       <div>
@@ -194,8 +202,15 @@
         <input id="edFecha" type="datetime-local" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
       </div>
       <div>
-        <label class="block text-slate-400 mb-1">Foto portada (URL)</label>
-        <input id="edPortada" type="url" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+        <label class="block text-slate-400 mb-1">Foto portada (URL o archivo)</label>
+        <input id="edPortada" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+        <div class="mt-2 flex items-center gap-2">
+          <label class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer">
+            Elegir foto
+            <input type="file" accept="image/*" class="hidden" onchange="cargarPortadaArchivo(event)" />
+          </label>
+          <span id="nombreFotoPortada" class="text-[11px] text-slate-400 truncate">Sin archivo</span>
+        </div>
       </div>
       <div>
         <label class="block text-slate-400 mb-1">Nombre canción</label>
@@ -204,6 +219,10 @@
       <div>
         <label class="block text-slate-400 mb-1">Audio MP3 (URL o archivo en repo)</label>
         <input id="edMusica" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+        <label class="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer">
+          Subir audio desde el teléfono
+          <input type="file" accept="audio/*" class="hidden" onchange="cargarAudioLocal(event)" />
+        </label>
       </div>
       <div>
         <label class="block text-slate-400 mb-1">WhatsApp (ej. 50499999999)</label>
@@ -219,7 +238,7 @@
       </div>
       <div>
         <label class="block text-slate-400 mb-1">Hitos (Fecha | Título | Nota)</label>
-        <textarea id="edHitos" rows="5" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"></textarea>
+        <textarea id="edHitos" rows="6" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"></textarea>
       </div>
 
       <div class="grid grid-cols-2 gap-2 pt-2">
@@ -234,22 +253,38 @@
   </aside>
 
   <script>
+    const PIN_ADMIN = '2026';
     const params = new URLSearchParams(window.location.search);
-    const ES_ADMIN = params.get('modo') === 'admin';
+    let esAdmin = params.get('modo') === 'admin' || sessionStorage.getItem('capsula_admin_ok') === '1';
     let personaId = sanitizarId(params.get('id') || 'persona-1');
+    let toquesAdmin = 0;
+    let timerToques = null;
+    let audioTemporal = '';
 
     const BASE = {
       ocasion: 'Aniversario',
-      titulo: 'Nombre & Pareja',
-      subtitulo: 'Recuerdos guardados en este QR.',
-      fechaBase: '2024-01-01T18:00',
+      titulo: 'David & Paola',
+      subtitulo: 'Una cápsula con nuestros mejores momentos, fechas y recuerdos.',
+      fechaBase: '2022-06-15T18:00',
       portada: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80',
-      tituloCancion: 'Nuestra canción',
+      tituloCancion: 'Nuestra canción especial',
       musica: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
       whatsapp: '50499999999',
-      carta: 'Gracias por cada momento compartido.',
-      fotos: ['https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=600&q=80'],
-      hitos: [{ fecha: 'Inicio', titulo: 'Primer día', nota: 'Donde empezó todo.' }]
+      carta: 'Gracias por cada risa, cada viaje y cada día compartido.',
+      fotos: [
+        'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=600&q=80',
+        'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80',
+        'https://images.unsplash.com/photo-1501901609772-df0848060b33?auto=format&fit=crop&w=600&q=80'
+      ],
+      hitos: [
+        { fecha: 'Capítulo 1 · 2022', titulo: 'El primer encuentro', nota: 'Una charla corta que cambió todo.' },
+        { fecha: 'Capítulo 2 · 2022', titulo: 'Primera cita oficial', nota: 'Café, risas y horas sin darnos cuenta.' },
+        { fecha: 'Capítulo 3 · 2023', titulo: 'Escapada al lago', nota: 'Primer viaje juntos con fotos interminables.' },
+        { fecha: 'Capítulo 4 · 2024', titulo: 'Nuevos retos', nota: 'Apoyándonos en cada cambio de etapa.' },
+        { fecha: 'Capítulo 5 · 2025', titulo: 'Hogar y familia', nota: 'Construyendo estabilidad y momentos en casa.' },
+        { fecha: 'Capítulo 6 · 2026', titulo: 'Aniversario inolvidable', nota: 'Celebrando lo que hemos logrado.' },
+        { fecha: 'Capítulo 7 · Hoy', titulo: 'Lo que viene', nota: 'Más rutas, metas y recuerdos por abrir.' }
+      ]
     };
 
     let data = structuredClone(BASE);
@@ -267,10 +302,44 @@
       return u.toString();
     }
 
+    function aplicarEstadoAdmin() {
+      document.getElementById('btnAbrirEditor').classList.toggle('hidden', !esAdmin);
+      document.getElementById('etiquetaIdAdmin').textContent = personaId;
+      if (!esAdmin) document.getElementById('panelEditor').classList.add('hidden');
+    }
+
+    function toqueSecretoAdmin() {
+      if (esAdmin) {
+        toggleEditor(true);
+        return;
+      }
+      toquesAdmin += 1;
+      clearTimeout(timerToques);
+      timerToques = setTimeout(() => { toquesAdmin = 0; }, 1600);
+      if (toquesAdmin >= 5) {
+        toquesAdmin = 0;
+        const pin = prompt('PIN de administrador:');
+        if (pin === PIN_ADMIN) {
+          sessionStorage.setItem('capsula_admin_ok', '1');
+          esAdmin = true;
+          aplicarEstadoAdmin();
+          toggleEditor(true);
+        }
+      }
+    }
+
+    function salirModoAdmin() {
+      sessionStorage.removeItem('capsula_admin_ok');
+      esAdmin = false;
+      const u = new URL(window.location.href);
+      u.searchParams.delete('modo');
+      history.replaceState(null, '', u.toString());
+      aplicarEstadoAdmin();
+    }
+
     async function cargarPersona(id) {
       personaId = sanitizarId(id);
-      document.getElementById('btnAbrirEditor').classList.toggle('hidden', !ES_ADMIN);
-      document.getElementById('etiquetaIdAdmin').textContent = personaId;
+      aplicarEstadoAdmin();
 
       let remoto = null;
       try {
@@ -284,7 +353,7 @@
         if (raw) local = JSON.parse(raw);
       } catch {}
 
-      data = { ...BASE, ...(remoto || {}), ...((ES_ADMIN ? local : null) || {}) };
+      data = { ...BASE, ...(remoto || {}), ...((esAdmin ? local : null) || {}) };
       render();
       actualizarContador();
     }
@@ -322,12 +391,56 @@
       document.getElementById('urlActualTexto').textContent = url;
       document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
 
+      const fuenteAudio = audioTemporal || data.musica || '';
       audioEl.pause();
-      audioEl.src = data.musica || '';
+      audioEl.src = fuenteAudio;
       audioEl.load();
       discoEl.classList.remove('girando');
       document.getElementById('btnPlayAudio').textContent = 'Play';
-      document.getElementById('estadoAudio').textContent = 'Listo para reproducir';
+      document.getElementById('estadoAudio').textContent = fuenteAudio ? 'Listo para reproducir' : 'Sin audio';
+    }
+
+    function cargarPortadaArchivo(e) {
+      if (!esAdmin) return;
+      const file = e.target.files?.[0];
+      if (!file) return;
+      document.getElementById('nombreFotoPortada').textContent = file.name;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 800;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          const comprimida = canvas.toDataURL('image/jpeg', 0.82);
+          edPortada.value = comprimida;
+          data.portada = comprimida;
+          document.getElementById('fotoPortada').src = comprimida;
+          document.getElementById('fotoDisco').src = comprimida;
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function cargarAudioLocal(e) {
+      if (!esAdmin) return;
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        audioTemporal = String(reader.result || '');
+        edMusica.value = '';
+        edTituloCancion.value = file.name.replace(/\.[^.]+$/, '');
+        data.tituloCancion = edTituloCancion.value;
+        render();
+      };
+      reader.readAsDataURL(file);
     }
 
     function toggleAudio() {
@@ -372,7 +485,7 @@
     function copiarEnlace() { navigator.clipboard?.writeText(linkPublico(personaId)); alert('Enlace copiado.'); }
 
     function toggleEditor(abrir) {
-      if (!ES_ADMIN) return;
+      if (!esAdmin) return;
       if (abrir) {
         edId.value = personaId;
         edOcasion.value = data.ocasion;
@@ -381,7 +494,7 @@
         edFecha.value = data.fechaBase;
         edPortada.value = data.portada;
         edTituloCancion.value = data.tituloCancion;
-        edMusica.value = data.musica;
+        edMusica.value = audioTemporal ? '' : data.musica;
         edWA.value = data.whatsapp;
         edCarta.value = data.carta;
         edFotos.value = (data.fotos || []).join('\n');
@@ -391,8 +504,12 @@
     }
 
     function guardarPersona() {
-      if (!ES_ADMIN) return;
+      if (!esAdmin) return;
       const nuevoId = sanitizarId(edId.value || personaId);
+      const musicaInput = edMusica.value.trim();
+      const musicaFinal = musicaInput || audioTemporal || data.musica || '';
+      if (musicaInput) audioTemporal = '';
+
       data = {
         ocasion: edOcasion.value.trim(),
         titulo: edTitulo.value.trim(),
@@ -400,7 +517,7 @@
         fechaBase: edFecha.value,
         portada: edPortada.value.trim(),
         tituloCancion: edTituloCancion.value.trim(),
-        musica: edMusica.value.trim(),
+        musica: musicaFinal,
         whatsapp: edWA.value.trim(),
         carta: edCarta.value,
         fotos: edFotos.value.split('\n').map(s => s.trim()).filter(Boolean),
@@ -409,18 +526,24 @@
           return { fecha, titulo, nota };
         }).filter(h => h.titulo || h.nota)
       };
-      localStorage.setItem(keyPersona(nuevoId), JSON.stringify(data));
+
+      try {
+        localStorage.setItem(keyPersona(nuevoId), JSON.stringify(data));
+      } catch {
+        alert('La imagen o el audio son muy pesados para guardar en el navegador; usa una URL o archivo en GitHub.');
+      }
+
       const u = new URL(window.location.href);
       u.searchParams.set('id', nuevoId);
       history.replaceState(null, '', u.toString());
       personaId = nuevoId;
-      document.getElementById('etiquetaIdAdmin').textContent = personaId;
+      aplicarEstadoAdmin();
       render();
       toggleEditor(false);
     }
 
     function exportarJSON() {
-      if (!ES_ADMIN) return;
+      if (!esAdmin) return;
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -429,11 +552,12 @@
     }
 
     function importarJSON(e) {
-      if (!ES_ADMIN) return;
+      if (!esAdmin) return;
       const f = e.target.files?.[0];
       if (!f) return;
       const r = new FileReader();
       r.onload = () => {
+        audioTemporal = '';
         data = { ...BASE, ...JSON.parse(r.result) };
         localStorage.setItem(keyPersona(personaId), JSON.stringify(data));
         render();
