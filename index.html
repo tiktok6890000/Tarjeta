@@ -95,7 +95,7 @@
         </div>
       </div>
 
-      <div class="bg-slate-950/90 border border-amber-500/25 rounded-2xl p-4 text-left space-y-2.5">
+      <div class="bg-slate-950/90 border border-amber-500/25 rounded-2xl p-4 text-left space-y-3">
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div id="discoVinilo" class="vinilo w-14 h-14 rounded-full shrink-0 flex items-center justify-center">
@@ -111,12 +111,24 @@
             Play
           </button>
         </div>
-        <input id="barraAudio" type="range" min="0" max="100" value="0" step="0.1" oninput="buscarAudio(this.value)" class="w-full accent-amber-400 cursor-pointer" />
-        <div class="flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
-          <span id="tiempoActual">0:00</span>
-          <span id="tiempoTotal">0:00</span>
+
+        <div id="boxAudioDirecto" class="space-y-2">
+          <input id="barraAudio" type="range" min="0" max="100" value="0" step="0.1" oninput="buscarAudio(this.value)" class="w-full accent-amber-400 cursor-pointer" />
+          <div class="flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
+            <span id="tiempoActual">0:00</span>
+            <span id="tiempoTotal">0:00</span>
+          </div>
+          <audio id="audioPlayer" preload="metadata"></audio>
         </div>
-        <audio id="audioPlayer" preload="metadata"></audio>
+
+        <div id="boxYouTube" class="hidden space-y-2">
+          <div class="aspect-video w-full rounded-xl overflow-hidden border border-slate-800 bg-black">
+            <iframe id="ytIframe" class="w-full h-full" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
+          <a id="ytEnlaceExterno" href="#" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] text-amber-300 underline">
+            Abrir en YouTube si el video bloquea reproductores externos
+          </a>
+        </div>
       </div>
 
       <a id="enlaceWA" href="#" target="_blank" rel="noopener noreferrer" class="inline-block text-xs px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">
@@ -217,8 +229,8 @@
         <input id="edTituloCancion" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
       </div>
       <div>
-        <label class="block text-slate-400 mb-1">Audio MP3 (URL o archivo en repo)</label>
-        <input id="edMusica" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+        <label class="block text-slate-400 mb-1">Link de YouTube o Audio MP3</label>
+        <input id="edMusica" type="text" placeholder="https://youtu.be/... o ./audio/tema.mp3" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
         <label class="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer">
           Subir audio desde el teléfono
           <input type="file" accept="audio/*" class="hidden" onchange="cargarAudioLocal(event)" />
@@ -273,6 +285,7 @@
     let toquesAdmin = 0;
     let timerToques = null;
     let audioTemporal = '';
+    let ytIdActual = '';
 
     const BASE = {
       ocasion: 'Aniversario',
@@ -315,6 +328,13 @@
       return u.toString();
     }
 
+    function extraerYouTubeId(url) {
+      const raw = String(url || '').trim();
+      if (!raw) return '';
+      const m = raw.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : '';
+    }
+
     function aplicarEstadoAdmin() {
       document.getElementById('btnAbrirEditor').classList.toggle('hidden', !esAdmin);
       document.getElementById('etiquetaIdAdmin').textContent = personaId;
@@ -322,17 +342,13 @@
     }
 
     function toqueSecretoAdmin() {
-      if (esAdmin) {
-        toggleEditor(true);
-        return;
-      }
+      if (esAdmin) return toggleEditor(true);
       toquesAdmin += 1;
       clearTimeout(timerToques);
       timerToques = setTimeout(() => { toquesAdmin = 0; }, 1600);
       if (toquesAdmin >= 5) {
         toquesAdmin = 0;
-        const pin = prompt('PIN de administrador:');
-        if (pin === PIN_ADMIN) {
+        if (prompt('PIN de administrador:') === PIN_ADMIN) {
           sessionStorage.setItem('capsula_admin_ok', '1');
           esAdmin = true;
           aplicarEstadoAdmin();
@@ -377,9 +393,7 @@
       } catch {}
 
       let combinado = fusionarDatos(BASE, remoto);
-      if (esAdmin && local) {
-        combinado = fusionarDatos(combinado, local);
-      }
+      if (esAdmin && local) combinado = fusionarDatos(combinado, local);
       data = combinado;
       render();
       actualizarContador();
@@ -394,6 +408,36 @@
             </button>
           `).join('')
         : `<p class="col-span-full text-xs text-slate-400 text-center py-4">Sin fotos en la galería.</p>`;
+    }
+
+    function configurarReproductor() {
+      const fuente = audioTemporal || data.musica || '';
+      ytIdActual = audioTemporal ? '' : extraerYouTubeId(fuente);
+
+      const boxAudio = document.getElementById('boxAudioDirecto');
+      const boxYT = document.getElementById('boxYouTube');
+      const ytIframe = document.getElementById('ytIframe');
+      const btnPlay = document.getElementById('btnPlayAudio');
+
+      audioEl.pause();
+      discoEl.classList.remove('girando');
+
+      if (ytIdActual) {
+        boxAudio.classList.add('hidden');
+        boxYT.classList.remove('hidden');
+        ytIframe.src = `https://www.youtube-nocookie.com/embed/${ytIdActual}?rel=0`;
+        document.getElementById('ytEnlaceExterno').href = fuente;
+        btnPlay.textContent = 'YT';
+        document.getElementById('estadoAudio').textContent = 'Reproductor de YouTube listo';
+      } else {
+        boxYT.classList.add('hidden');
+        boxAudio.classList.remove('hidden');
+        ytIframe.src = '';
+        audioEl.src = fuente;
+        audioEl.load();
+        btnPlay.textContent = 'Play';
+        document.getElementById('estadoAudio').textContent = fuente ? 'Listo para reproducir' : 'Sin audio';
+      }
     }
 
     function render() {
@@ -427,13 +471,7 @@
       document.getElementById('urlActualTexto').textContent = url;
       document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
 
-      const fuenteAudio = audioTemporal || data.musica || '';
-      audioEl.pause();
-      audioEl.src = fuenteAudio;
-      audioEl.load();
-      discoEl.classList.remove('girando');
-      document.getElementById('btnPlayAudio').textContent = 'Play';
-      document.getElementById('estadoAudio').textContent = fuenteAudio ? 'Listo para reproducir' : 'Sin audio';
+      configurarReproductor();
     }
 
     function vaciarGaleria() {
@@ -490,17 +528,13 @@
       if (!esAdmin) return;
       const archivos = Array.from(e.target.files || []);
       if (!archivos.length) return;
-
       const estado = document.getElementById('estadoGaleriaArchivos');
       estado.textContent = `Procesando ${archivos.length}...`;
 
       const nuevas = [];
       for (const archivo of archivos) {
-        try {
-          nuevas.push(await comprimirImagenArchivo(archivo, 720, 0.72));
-        } catch {}
+        try { nuevas.push(await comprimirImagenArchivo(archivo, 720, 0.72)); } catch {}
       }
-
       const actuales = edFotos.value.split('\n').map(s => s.trim()).filter(Boolean);
       const combinadas = [...actuales, ...nuevas];
       edFotos.value = combinadas.join('\n');
@@ -526,6 +560,13 @@
     }
 
     function toggleAudio() {
+      if (ytIdActual) {
+        const ytIframe = document.getElementById('ytIframe');
+        ytIframe.src = `https://www.youtube-nocookie.com/embed/${ytIdActual}?autoplay=1&rel=0`;
+        discoEl.classList.add('girando');
+        document.getElementById('estadoAudio').textContent = 'Reproduciendo en YouTube...';
+        return;
+      }
       if (!audioEl.src) return;
       if (audioEl.paused) {
         audioEl.play().then(() => {
@@ -589,7 +630,7 @@
       if (!esAdmin) return;
       const nuevoId = sanitizarId(edId.value || personaId);
       const musicaInput = edMusica.value.trim();
-      const musicaFinal = musicaInput || audioTemporal || data.musica || '';
+      const musicaFinal = musicaInput || audioTemporal || '';
       if (musicaInput) audioTemporal = '';
 
       data = {
