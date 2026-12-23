@@ -235,16 +235,22 @@
       <div>
         <label class="block text-slate-400 mb-1">Galería (1 URL por línea)</label>
         <textarea id="edFotos" rows="3" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"></textarea>
-        <div class="mt-2 flex items-center gap-2">
+        <div class="mt-2 flex flex-wrap items-center gap-2">
           <label class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer">
             Agregar fotos desde galería
             <input type="file" accept="image/*" multiple class="hidden" onchange="cargarGaleriaArchivos(event)" />
           </label>
+          <button type="button" onclick="vaciarGaleria()" class="px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-800">
+            Vaciar galería
+          </button>
           <span id="estadoGaleriaArchivos" class="text-[11px] text-slate-400 truncate">Sin archivos</span>
         </div>
       </div>
       <div>
-        <label class="block text-slate-400 mb-1">Hitos (Fecha | Título | Nota)</label>
+        <div class="flex items-center justify-between mb-1">
+          <label class="text-slate-400">Hitos (Fecha | Título | Nota)</label>
+          <button type="button" onclick="vaciarHitos()" class="text-[11px] text-rose-300 underline">Vaciar hitos</button>
+        </div>
         <textarea id="edHitos" rows="6" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"></textarea>
       </div>
 
@@ -344,6 +350,16 @@
       aplicarEstadoAdmin();
     }
 
+    function fusionarDatos(base, fuente) {
+      if (!fuente || typeof fuente !== 'object') return { ...base };
+      return {
+        ...base,
+        ...fuente,
+        fotos: Array.isArray(fuente.fotos) ? fuente.fotos : base.fotos,
+        hitos: Array.isArray(fuente.hitos) ? fuente.hitos : base.hitos
+      };
+    }
+
     async function cargarPersona(id) {
       personaId = sanitizarId(id);
       aplicarEstadoAdmin();
@@ -360,17 +376,24 @@
         if (raw) local = JSON.parse(raw);
       } catch {}
 
-      data = { ...BASE, ...(remoto || {}), ...((esAdmin ? local : null) || {}) };
+      let combinado = fusionarDatos(BASE, remoto);
+      if (esAdmin && local) {
+        combinado = fusionarDatos(combinado, local);
+      }
+      data = combinado;
       render();
       actualizarContador();
     }
 
     function renderGaleria(fotos) {
-      document.getElementById('galeriaGrid').innerHTML = (fotos || []).map(url => `
-        <button type="button" onclick="verFoto('${url}')" class="aspect-square rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
-          <img src="${url}" alt="Recuerdo" class="w-full h-full object-cover" />
-        </button>
-      `).join('');
+      const lista = fotos || [];
+      document.getElementById('galeriaGrid').innerHTML = lista.length
+        ? lista.map(url => `
+            <button type="button" onclick="verFoto('${url}')" class="aspect-square rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
+              <img src="${url}" alt="Recuerdo" class="w-full h-full object-cover" />
+            </button>
+          `).join('')
+        : `<p class="col-span-full text-xs text-slate-400 text-center py-4">Sin fotos en la galería.</p>`;
     }
 
     function render() {
@@ -387,14 +410,16 @@
 
       const hitos = data.hitos || [];
       document.getElementById('contadorHitos').textContent = `${hitos.length} momentos`;
-      document.getElementById('listaHitos').innerHTML = hitos.map((h, i) => `
-        <div class="relative bg-slate-950/75 border border-slate-800 rounded-2xl p-3.5">
-          <span class="absolute -left-[27px] top-4 h-3.5 w-3.5 rounded-full bg-amber-400 border-4 border-slate-950"></span>
-          <p class="text-[11px] font-bold text-amber-400">#${i + 1} · ${h.fecha || ''}</p>
-          <p class="text-sm font-semibold text-white">${h.titulo || ''}</p>
-          <p class="text-xs text-slate-400 mt-1">${h.nota || ''}</p>
-        </div>
-      `).join('');
+      document.getElementById('listaHitos').innerHTML = hitos.length
+        ? hitos.map((h, i) => `
+            <div class="relative bg-slate-950/75 border border-slate-800 rounded-2xl p-3.5">
+              <span class="absolute -left-[27px] top-4 h-3.5 w-3.5 rounded-full bg-amber-400 border-4 border-slate-950"></span>
+              <p class="text-[11px] font-bold text-amber-400">#${i + 1} · ${h.fecha || ''}</p>
+              <p class="text-sm font-semibold text-white">${h.titulo || ''}</p>
+              <p class="text-xs text-slate-400 mt-1">${h.nota || ''}</p>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-slate-400 py-2">Sin momentos registrados.</p>`;
 
       renderGaleria(data.fotos);
 
@@ -409,6 +434,22 @@
       discoEl.classList.remove('girando');
       document.getElementById('btnPlayAudio').textContent = 'Play';
       document.getElementById('estadoAudio').textContent = fuenteAudio ? 'Listo para reproducir' : 'Sin audio';
+    }
+
+    function vaciarGaleria() {
+      if (!esAdmin) return;
+      edFotos.value = '';
+      data.fotos = [];
+      document.getElementById('estadoGaleriaArchivos').textContent = 'Galería vacía';
+      renderGaleria([]);
+    }
+
+    function vaciarHitos() {
+      if (!esAdmin) return;
+      edHitos.value = '';
+      data.hitos = [];
+      document.getElementById('contadorHitos').textContent = '0 momentos';
+      document.getElementById('listaHitos').innerHTML = `<p class="text-xs text-slate-400 py-2">Sin momentos registrados.</p>`;
     }
 
     function comprimirImagenArchivo(file, maxW = 800, calidad = 0.78) {
@@ -599,7 +640,7 @@
       const r = new FileReader();
       r.onload = () => {
         audioTemporal = '';
-        data = { ...BASE, ...JSON.parse(r.result) };
+        data = fusionarDatos(BASE, JSON.parse(r.result));
         localStorage.setItem(keyPersona(personaId), JSON.stringify(data));
         render();
         toggleEditor(false);
