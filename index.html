@@ -36,9 +36,26 @@
       to { transform: rotate(360deg); }
     }
     .vinilo {
-      background: radial-gradient(circle at center, #0f172a 0 18%, #f59e0b 18.5% 20%, #090d16 20.5% 100%);
-      animation: girarVinilo 7s linear infinite;
+      position: relative;
+      background:
+        repeating-radial-gradient(
+          circle at center,
+          #090d16 0px,
+          #090d16 2px,
+          #1e293b 3px,
+          #090d16 4px
+        );
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), inset 0 0 12px rgba(0, 0, 0, 0.9);
+      animation: girarVinilo 6s linear infinite;
       animation-play-state: paused;
+    }
+    .vinilo::after {
+      content: "";
+      position: absolute;
+      inset: 34%;
+      border-radius: 9999px;
+      border: 2px solid rgba(245, 158, 11, 0.75);
+      pointer-events: none;
     }
     .vinilo.girando {
       animation-play-state: running;
@@ -98,8 +115,8 @@
       <div class="bg-slate-950/90 border border-amber-500/25 rounded-2xl p-4 text-left space-y-3">
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <div id="discoVinilo" class="vinilo w-14 h-14 rounded-full shrink-0 flex items-center justify-center">
-              <img id="fotoDisco" src="" alt="Carátula" class="w-6 h-6 rounded-full object-cover border border-amber-300/70" />
+            <div id="discoVinilo" class="vinilo w-16 h-16 rounded-full shrink-0 flex items-center justify-center">
+              <img id="fotoDisco" src="" alt="Carátula" class="w-7 h-7 rounded-full object-cover border-2 border-amber-400 z-10" />
             </div>
             <div class="min-w-0">
               <p class="text-[10px] uppercase tracking-wider text-amber-300 font-semibold">Canción de la cápsula</p>
@@ -112,7 +129,7 @@
           </button>
         </div>
 
-        <div id="boxAudioDirecto" class="space-y-2">
+        <div class="space-y-2">
           <input id="barraAudio" type="range" min="0" max="100" value="0" step="0.1" oninput="buscarAudio(this.value)" class="w-full accent-amber-400 cursor-pointer" />
           <div class="flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
             <span id="tiempoActual">0:00</span>
@@ -121,16 +138,11 @@
           <audio id="audioPlayer" preload="metadata"></audio>
         </div>
 
-        <div id="boxYouTube" class="hidden space-y-2">
-          <div class="aspect-video w-full rounded-xl overflow-hidden border border-slate-800 bg-black">
-            <iframe id="ytIframe" class="w-full h-full" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-            <span class="text-amber-200/90">Si ves bloqueo de inserción, sube un MP3 al repo.</span>
-            <a id="ytEnlaceExterno" href="#" target="_blank" rel="noopener noreferrer" class="text-amber-300 underline">
-              Abrir en YouTube
-            </a>
-          </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span id="avisoAudioLocal" class="text-slate-400"></span>
+          <a id="enlaceExtraYT" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-amber-300 underline">
+            Ver video en YouTube
+          </a>
         </div>
       </div>
 
@@ -231,17 +243,22 @@
         <label class="block text-slate-400 mb-1">Nombre canción</label>
         <input id="edTituloCancion" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
       </div>
-      <div>
-        <label class="block text-slate-400 mb-1">Audio MP3 (recomendado) o Link de YouTube</label>
-        <input id="edMusica" type="text" placeholder="./audio/tema.mp3 o https://youtu.be/..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
-        <div class="mt-2 flex flex-wrap gap-2">
-          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer">
-            Subir audio desde el teléfono
+      <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
+        <label class="block text-amber-300 font-semibold">Canción (archivo MP3 / M4A o ruta en repo)</label>
+        <input id="edMusica" type="text" placeholder="./audio/cancion.mp3" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold cursor-pointer">
+            Subir canción
             <input type="file" accept="audio/*" class="hidden" onchange="cargarAudioLocal(event)" />
           </label>
-          <button type="button" onclick="usarRespaldoAudio()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
-            Usar MP3 de prueba
+          <button type="button" onclick="usarRespaldoAudio()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+            MP3 de prueba
           </button>
+        </div>
+        <p id="nombreAudioSubido" class="text-[11px] text-slate-400 truncate">Sin archivo local seleccionado</p>
+        <div>
+          <label class="block text-slate-400 mb-1">Enlace externo de YouTube (opcional, solo botón)</label>
+          <input id="edYouTubeExtra" type="text" placeholder="https://youtu.be/..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
         </div>
       </div>
       <div>
@@ -294,7 +311,7 @@
     let toquesAdmin = 0;
     let timerToques = null;
     let audioTemporal = '';
-    let ytIdActual = '';
+    let nombreAudioTemporal = '';
 
     const BASE = {
       ocasion: 'Aniversario',
@@ -304,6 +321,7 @@
       portada: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80',
       tituloCancion: 'Nuestra canción especial',
       musica: AUDIO_RESPALDO,
+      youtubeExtra: '',
       whatsapp: '50499999999',
       carta: 'Gracias por cada risa, cada viaje y cada día compartido.',
       fotos: [
@@ -335,13 +353,6 @@
       u.searchParams.delete('modo');
       u.searchParams.set('id', id);
       return u.toString();
-    }
-
-    function extraerYouTubeId(url) {
-      const raw = String(url || '').trim();
-      if (!raw) return '';
-      const m = raw.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-      return m ? m[1] : '';
     }
 
     function aplicarEstadoAdmin() {
@@ -421,31 +432,32 @@
 
     function configurarReproductor() {
       const fuente = audioTemporal || data.musica || '';
-      ytIdActual = audioTemporal ? '' : extraerYouTubeId(fuente);
-
-      const boxAudio = document.getElementById('boxAudioDirecto');
-      const boxYT = document.getElementById('boxYouTube');
-      const ytIframe = document.getElementById('ytIframe');
-      const btnPlay = document.getElementById('btnPlayAudio');
-
       audioEl.pause();
       discoEl.classList.remove('girando');
+      document.getElementById('btnPlayAudio').textContent = 'Play';
 
-      if (ytIdActual) {
-        boxAudio.classList.add('hidden');
-        boxYT.classList.remove('hidden');
-        ytIframe.src = `https://www.youtube-nocookie.com/embed/${ytIdActual}?rel=0`;
-        document.getElementById('ytEnlaceExterno').href = fuente;
-        btnPlay.textContent = 'YT';
-        document.getElementById('estadoAudio').textContent = 'Reproductor de YouTube listo';
-      } else {
-        boxYT.classList.add('hidden');
-        boxAudio.classList.remove('hidden');
-        ytIframe.src = '';
+      if (fuente) {
         audioEl.src = fuente;
         audioEl.load();
-        btnPlay.textContent = 'Play';
-        document.getElementById('estadoAudio').textContent = fuente ? 'Listo para reproducir' : 'Sin audio';
+        document.getElementById('estadoAudio').textContent = 'Listo para reproducir';
+      } else {
+        audioEl.removeAttribute('src');
+        audioEl.load();
+        document.getElementById('estadoAudio').textContent = 'Sin canción cargada';
+      }
+
+      const aviso = document.getElementById('avisoAudioLocal');
+      aviso.textContent = audioTemporal
+        ? `Audio local en memoria: ${nombreAudioTemporal} (súbelo al repo para entrega)`
+        : '';
+
+      const linkYT = document.getElementById('enlaceExtraYT');
+      const ytUrl = String(data.youtubeExtra || '').trim();
+      if (ytUrl) {
+        linkYT.href = ytUrl;
+        linkYT.classList.remove('hidden');
+      } else {
+        linkYT.classList.add('hidden');
       }
     }
 
@@ -486,7 +498,9 @@
     function usarRespaldoAudio() {
       if (!esAdmin) return;
       audioTemporal = '';
+      nombreAudioTemporal = '';
       edMusica.value = AUDIO_RESPALDO;
+      document.getElementById('nombreAudioSubido').textContent = 'Usando MP3 de prueba';
       data.musica = AUDIO_RESPALDO;
       configurarReproductor();
     }
@@ -565,31 +579,32 @@
       if (!esAdmin) return;
       const file = e.target.files?.[0];
       if (!file) return;
+      nombreAudioTemporal = file.name;
+      document.getElementById('nombreAudioSubido').textContent = file.name;
+
       const reader = new FileReader();
       reader.onload = () => {
         audioTemporal = String(reader.result || '');
         edMusica.value = '';
-        edTituloCancion.value = file.name.replace(/\.[^.]+$/, '');
-        data.tituloCancion = edTituloCancion.value;
-        render();
+        if (!edTituloCancion.value.trim()) {
+          edTituloCancion.value = file.name.replace(/\.[^.]+$/, '');
+        }
+        data.tituloCancion = edTituloCancion.value.trim();
+        configurarReproductor();
       };
       reader.readAsDataURL(file);
+      e.target.value = '';
     }
 
     function toggleAudio() {
-      if (ytIdActual) {
-        const ytIframe = document.getElementById('ytIframe');
-        ytIframe.src = `https://www.youtube-nocookie.com/embed/${ytIdActual}?autoplay=1&rel=0`;
-        discoEl.classList.add('girando');
-        document.getElementById('estadoAudio').textContent = 'Intentando reproducir en YouTube...';
-        return;
-      }
       if (!audioEl.src) return;
       if (audioEl.paused) {
         audioEl.play().then(() => {
           discoEl.classList.add('girando');
           document.getElementById('btnPlayAudio').textContent = 'Pausa';
           document.getElementById('estadoAudio').textContent = 'Reproduciendo...';
+        }).catch(() => {
+          document.getElementById('estadoAudio').textContent = 'No se pudo reproducir el archivo';
         });
       } else {
         audioEl.pause();
@@ -635,10 +650,14 @@
         edPortada.value = data.portada;
         edTituloCancion.value = data.tituloCancion;
         edMusica.value = audioTemporal ? '' : data.musica;
+        edYouTubeExtra.value = data.youtubeExtra || '';
         edWA.value = data.whatsapp;
         edCarta.value = data.carta;
         edFotos.value = (data.fotos || []).join('\n');
         edHitos.value = (data.hitos || []).map(h => `${h.fecha} | ${h.titulo} | ${h.nota}`).join('\n');
+        document.getElementById('nombreAudioSubido').textContent = audioTemporal
+          ? nombreAudioTemporal
+          : 'Sin archivo local seleccionado';
       }
       panelEditor.classList.toggle('hidden', !abrir);
     }
@@ -648,7 +667,10 @@
       const nuevoId = sanitizarId(edId.value || personaId);
       const musicaInput = edMusica.value.trim();
       const musicaFinal = musicaInput || audioTemporal || '';
-      if (musicaInput) audioTemporal = '';
+      if (musicaInput) {
+        audioTemporal = '';
+        nombreAudioTemporal = '';
+      }
 
       data = {
         ocasion: edOcasion.value.trim(),
@@ -658,6 +680,7 @@
         portada: edPortada.value.trim(),
         tituloCancion: edTituloCancion.value.trim(),
         musica: musicaFinal,
+        youtubeExtra: edYouTubeExtra.value.trim(),
         whatsapp: edWA.value.trim(),
         carta: edCarta.value,
         fotos: edFotos.value.split('\n').map(s => s.trim()).filter(Boolean),
@@ -670,7 +693,7 @@
       try {
         localStorage.setItem(keyPersona(nuevoId), JSON.stringify(data));
       } catch {
-        alert('Las fotos o el audio son muy pesados para guardar en el navegador; exporta el JSON o usa rutas en GitHub.');
+        alert('El audio o las fotos son muy pesados para guardar en el navegador; sube el MP3 a GitHub y usa ./audio/archivo.mp3.');
       }
 
       const u = new URL(window.location.href);
@@ -698,6 +721,7 @@
       const r = new FileReader();
       r.onload = () => {
         audioTemporal = '';
+        nombreAudioTemporal = '';
         data = fusionarDatos(BASE, JSON.parse(r.result));
         localStorage.setItem(keyPersona(personaId), JSON.stringify(data));
         render();
