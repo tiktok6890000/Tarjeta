@@ -235,6 +235,13 @@
       <div>
         <label class="block text-slate-400 mb-1">Galería (1 URL por línea)</label>
         <textarea id="edFotos" rows="3" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"></textarea>
+        <div class="mt-2 flex items-center gap-2">
+          <label class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer">
+            Agregar fotos desde galería
+            <input type="file" accept="image/*" multiple class="hidden" onchange="cargarGaleriaArchivos(event)" />
+          </label>
+          <span id="estadoGaleriaArchivos" class="text-[11px] text-slate-400 truncate">Sin archivos</span>
+        </div>
       </div>
       <div>
         <label class="block text-slate-400 mb-1">Hitos (Fecha | Título | Nota)</label>
@@ -358,6 +365,14 @@
       actualizarContador();
     }
 
+    function renderGaleria(fotos) {
+      document.getElementById('galeriaGrid').innerHTML = (fotos || []).map(url => `
+        <button type="button" onclick="verFoto('${url}')" class="aspect-square rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
+          <img src="${url}" alt="Recuerdo" class="w-full h-full object-cover" />
+        </button>
+      `).join('');
+    }
+
     function render() {
       document.getElementById('badgeOcasion').textContent = data.ocasion;
       document.getElementById('tituloHistoria').textContent = data.titulo;
@@ -381,11 +396,7 @@
         </div>
       `).join('');
 
-      document.getElementById('galeriaGrid').innerHTML = (data.fotos || []).map(url => `
-        <button type="button" onclick="verFoto('${url}')" class="aspect-square rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
-          <img src="${url}" alt="Recuerdo" class="w-full h-full object-cover" />
-        </button>
-      `).join('');
+      renderGaleria(data.fotos);
 
       const url = linkPublico(personaId);
       document.getElementById('urlActualTexto').textContent = url;
@@ -400,32 +411,62 @@
       document.getElementById('estadoAudio').textContent = fuenteAudio ? 'Listo para reproducir' : 'Sin audio';
     }
 
-    function cargarPortadaArchivo(e) {
+    function comprimirImagenArchivo(file, maxW = 800, calidad = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', calidad));
+          };
+          img.onerror = reject;
+          img.src = String(reader.result || '');
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function cargarPortadaArchivo(e) {
       if (!esAdmin) return;
       const file = e.target.files?.[0];
       if (!file) return;
       document.getElementById('nombreFotoPortada').textContent = file.name;
+      const comprimida = await comprimirImagenArchivo(file, 800, 0.82);
+      edPortada.value = comprimida;
+      data.portada = comprimida;
+      document.getElementById('fotoPortada').src = comprimida;
+      document.getElementById('fotoDisco').src = comprimida;
+      e.target.value = '';
+    }
 
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 800;
-          const scale = Math.min(1, maxW / img.width);
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    async function cargarGaleriaArchivos(e) {
+      if (!esAdmin) return;
+      const archivos = Array.from(e.target.files || []);
+      if (!archivos.length) return;
 
-          const comprimida = canvas.toDataURL('image/jpeg', 0.82);
-          edPortada.value = comprimida;
-          data.portada = comprimida;
-          document.getElementById('fotoPortada').src = comprimida;
-          document.getElementById('fotoDisco').src = comprimida;
-        };
-        img.src = String(reader.result || '');
-      };
-      reader.readAsDataURL(file);
+      const estado = document.getElementById('estadoGaleriaArchivos');
+      estado.textContent = `Procesando ${archivos.length}...`;
+
+      const nuevas = [];
+      for (const archivo of archivos) {
+        try {
+          nuevas.push(await comprimirImagenArchivo(archivo, 720, 0.72));
+        } catch {}
+      }
+
+      const actuales = edFotos.value.split('\n').map(s => s.trim()).filter(Boolean);
+      const combinadas = [...actuales, ...nuevas];
+      edFotos.value = combinadas.join('\n');
+      data.fotos = combinadas;
+      estado.textContent = `+${nuevas.length} agregadas`;
+      renderGaleria(combinadas);
+      e.target.value = '';
     }
 
     function cargarAudioLocal(e) {
@@ -530,7 +571,7 @@
       try {
         localStorage.setItem(keyPersona(nuevoId), JSON.stringify(data));
       } catch {
-        alert('La imagen o el audio son muy pesados para guardar en el navegador; usa una URL o archivo en GitHub.');
+        alert('Las fotos o el audio son muy pesados para guardar en el navegador; exporta el JSON o usa rutas en GitHub.');
       }
 
       const u = new URL(window.location.href);
