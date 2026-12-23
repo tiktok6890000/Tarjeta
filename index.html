@@ -125,9 +125,12 @@
           <div class="aspect-video w-full rounded-xl overflow-hidden border border-slate-800 bg-black">
             <iframe id="ytIframe" class="w-full h-full" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
           </div>
-          <a id="ytEnlaceExterno" href="#" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] text-amber-300 underline">
-            Abrir en YouTube si el video bloquea reproductores externos
-          </a>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span class="text-amber-200/90">Si ves bloqueo de inserción, sube un MP3 al repo.</span>
+            <a id="ytEnlaceExterno" href="#" target="_blank" rel="noopener noreferrer" class="text-amber-300 underline">
+              Abrir en YouTube
+            </a>
+          </div>
         </div>
       </div>
 
@@ -229,12 +232,17 @@
         <input id="edTituloCancion" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
       </div>
       <div>
-        <label class="block text-slate-400 mb-1">Link de YouTube o Audio MP3</label>
-        <input id="edMusica" type="text" placeholder="https://youtu.be/... o ./audio/tema.mp3" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
-        <label class="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer">
-          Subir audio desde el teléfono
-          <input type="file" accept="audio/*" class="hidden" onchange="cargarAudioLocal(event)" />
-        </label>
+        <label class="block text-slate-400 mb-1">Audio MP3 (recomendado) o Link de YouTube</label>
+        <input id="edMusica" type="text" placeholder="./audio/tema.mp3 o https://youtu.be/..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+        <div class="mt-2 flex flex-wrap gap-2">
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer">
+            Subir audio desde el teléfono
+            <input type="file" accept="audio/*" class="hidden" onchange="cargarAudioLocal(event)" />
+          </label>
+          <button type="button" onclick="usarRespaldoAudio()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+            Usar MP3 de prueba
+          </button>
+        </div>
       </div>
       <div>
         <label class="block text-slate-400 mb-1">WhatsApp (ej. 50499999999)</label>
@@ -279,6 +287,7 @@
 
   <script>
     const PIN_ADMIN = '2026';
+    const AUDIO_RESPALDO = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
     const params = new URLSearchParams(window.location.search);
     let esAdmin = params.get('modo') === 'admin' || sessionStorage.getItem('capsula_admin_ok') === '1';
     let personaId = sanitizarId(params.get('id') || 'persona-1');
@@ -294,7 +303,7 @@
       fechaBase: '2022-06-15T18:00',
       portada: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80',
       tituloCancion: 'Nuestra canción especial',
-      musica: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+      musica: AUDIO_RESPALDO,
       whatsapp: '50499999999',
       carta: 'Gracias por cada risa, cada viaje y cada día compartido.',
       fotos: [
@@ -474,6 +483,14 @@
       configurarReproductor();
     }
 
+    function usarRespaldoAudio() {
+      if (!esAdmin) return;
+      audioTemporal = '';
+      edMusica.value = AUDIO_RESPALDO;
+      data.musica = AUDIO_RESPALDO;
+      configurarReproductor();
+    }
+
     function vaciarGaleria() {
       if (!esAdmin) return;
       edFotos.value = '';
@@ -564,7 +581,7 @@
         const ytIframe = document.getElementById('ytIframe');
         ytIframe.src = `https://www.youtube-nocookie.com/embed/${ytIdActual}?autoplay=1&rel=0`;
         discoEl.classList.add('girando');
-        document.getElementById('estadoAudio').textContent = 'Reproduciendo en YouTube...';
+        document.getElementById('estadoAudio').textContent = 'Intentando reproducir en YouTube...';
         return;
       }
       if (!audioEl.src) return;
