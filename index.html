@@ -46,7 +46,7 @@
       gap: 12px;
     }
     h1 { margin: 0; font-size: 1.5rem; }
-    p { margin: 0; color: var(--muted); line-height: 1.5; }
+    p { margin: 0; color: var(--muted); line-height: 1.5; white-space: pre-line; }
     .contador {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -100,10 +100,7 @@
       border-radius: 12px;
       background: #0b1120;
     }
-    .hitos {
-      display: grid;
-      gap: 8px;
-    }
+    .hitos { display: grid; gap: 8px; }
     .hito {
       background: #0f172a;
       border: 1px solid var(--border);
@@ -111,11 +108,7 @@
       padding: 12px;
     }
     .hito strong { display: block; margin-bottom: 4px; }
-    .estado {
-      padding: 18px;
-      text-align: center;
-      color: var(--muted);
-    }
+    .estado { padding: 18px; text-align: center; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -209,7 +202,10 @@
           <section class="card body">
             <strong>Galería</strong>
             <div class="galeria">
-              ${fotos.map((src, i) => `<img src="${esc(src)}" alt="Foto ${i + 1}" loading="lazy" />`).join("")}
+              ${fotos.map((item, i) => {
+                const src = typeof item === "string" ? item : (item && (item.src || item.url)) || "";
+                return src ? `<img src="${esc(src)}" alt="Foto ${i + 1}" loading="lazy" />` : "";
+              }).join("")}
             </div>
           </section>
         ` : ""}
