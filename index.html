@@ -62,7 +62,9 @@
     }
   </style>
 </head>
+
 <body class="text-slate-100 min-h-screen pb-24">
+
   <header class="sticky top-0 z-30 glass border-b border-amber-500/20">
     <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
@@ -72,6 +74,7 @@
         </button>
         <span id="badgeOcasion" class="text-xs font-semibold uppercase tracking-wider text-amber-300 truncate">Aniversario</span>
       </div>
+
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" onclick="copiarEnlace()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
           Copiar link
@@ -84,10 +87,12 @@
   </header>
 
   <main class="max-w-xl mx-auto px-4 pt-6 space-y-6">
+
     <section class="glass rounded-3xl p-6 text-center space-y-4 shadow-2xl">
       <div class="w-28 h-28 mx-auto rounded-full p-1 bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-600">
         <img id="fotoPortada" src="" alt="Portada" class="w-full h-full object-cover rounded-full bg-slate-900" />
       </div>
+
       <div class="space-y-1">
         <h1 id="tituloHistoria" class="text-2xl sm:text-3xl font-extrabold text-white"></h1>
         <p id="subtituloHistoria" class="text-sm text-amber-200/90"></p>
@@ -196,6 +201,7 @@
       </div>
       <p id="urlActualTexto" class="text-[11px] text-slate-400 break-all"></p>
     </section>
+
   </main>
 
   <div id="modalFoto" onclick="cerrarFoto()" class="fixed inset-0 z-50 hidden bg-black/90 flex items-center justify-center p-4">
@@ -204,6 +210,7 @@
 
   <aside id="panelEditor" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex justify-end">
     <div class="w-full max-w-md bg-slate-900 border-l border-amber-500/25 h-full overflow-y-auto p-5 space-y-4 text-xs">
+
       <div class="flex items-center justify-between border-b border-slate-800 pb-3 sticky top-0 bg-slate-900 z-10">
         <div>
           <h3 class="text-base font-bold text-white">Editor por persona</h3>
@@ -324,18 +331,10 @@
       </div>
 
       <div class="bg-slate-950/70 border border-amber-500/25 rounded-2xl p-3.5 space-y-2.5">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Publicar en GitHub (entrega al cliente)</p>
-        <div class="flex gap-2">
-          <input id="ghToken" type="password" placeholder="Token GitHub (Fine-grained, solo Tarjeta)" autocomplete="off"
-            class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-          <button type="button" onclick="borrarTokenGitHub()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
-            Borrar
-          </button>
-        </div>
-        <button type="button" onclick="publicarEnGitHub()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-xl">
-          Subir personas/&lt;id&gt;.json a GitHub
-        </button>
-        <p id="estadoGitHub" class="text-[11px] text-slate-400 whitespace-pre-wrap">El token se guarda solo en este navegador.</p>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Exportar cápsula</p>
+        <p class="text-xs text-slate-400">
+          Descarga los datos de esta persona en formato JSON. Después podrás subir ese archivo a la carpeta personas de GitHub.
+        </p>
       </div>
 
       <div class="grid grid-cols-2 gap-2 pt-1 pb-4">
@@ -352,6 +351,7 @@
   <script>
     const PIN_ADMIN = '2026';
     const AUDIO_RESPALDO = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
+
     const CATALOGO_AUDIOS = [
       { label: 'Sin audio (solo enlace/texto)', value: '' },
       { label: 'Romántico (repo)', value: './audio/romantico.mp3' },
@@ -359,10 +359,9 @@
       { label: 'Cumpleaños (repo)', value: './audio/cumple.mp3' },
       { label: 'MP3 de prueba (externo)', value: AUDIO_RESPALDO }
     ];
+
     const DB_NAME = 'capsula_qr_db';
     const DB_STORE = 'audios';
-    const GH_CONFIG = { owner: 'tiktok6890000', repo: 'Tarjeta', branch: 'main' };
-    const GH_TOKEN_KEY = 'capsula_gh_token_v1';
 
     const params = new URLSearchParams(window.location.search);
     let esAdmin = params.get('modo') === 'admin' || sessionStorage.getItem('capsula_admin_ok') === '1';
@@ -394,7 +393,11 @@
     function sanitizarId(v) {
       return String(v || 'persona-1').toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'persona-1';
     }
-    function keyPersona(id) { return `capsula_persona_${id}`; }
+
+    function keyPersona(id) {
+      return `capsula_persona_${id}`;
+    }
+
     function linkPublico(id = personaId) {
       const u = new URL(window.location.href);
       u.searchParams.delete('modo');
@@ -406,10 +409,12 @@
     function parsearFechaLocal(valor) {
       const str = String(valor || '').trim();
       const match = str.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+
       if (match) {
         const [, y, m, d, hh = '0', mm = '0', ss = '0'] = match;
         return new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm), Number(ss));
       }
+
       const fallback = new Date(str);
       return Number.isNaN(fallback.getTime()) ? new Date() : fallback;
     }
@@ -430,10 +435,12 @@
     function abrirDBAudio() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, 1);
+
         req.onupgradeneeded = () => {
           const db = req.result;
           if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
         };
+
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
@@ -441,6 +448,7 @@
 
     async function guardarAudioDB(id, base64, nombre) {
       const db = await abrirDBAudio();
+
       return new Promise((resolve, reject) => {
         const tx = db.transaction(DB_STORE, 'readwrite');
         tx.objectStore(DB_STORE).put({ base64, nombre }, id);
@@ -451,6 +459,7 @@
 
     async function leerAudioDB(id) {
       const db = await abrirDBAudio();
+
       return new Promise((resolve) => {
         const tx = db.transaction(DB_STORE, 'readonly');
         const req = tx.objectStore(DB_STORE).get(id);
@@ -461,6 +470,7 @@
 
     async function borrarAudioDB(id) {
       const db = await abrirDBAudio();
+
       return new Promise((resolve) => {
         const tx = db.transaction(DB_STORE, 'readwrite');
         tx.objectStore(DB_STORE).delete(id);
@@ -472,16 +482,25 @@
     function aplicarEstadoAdmin() {
       document.getElementById('btnAbrirEditor').classList.toggle('hidden', !esAdmin);
       document.getElementById('etiquetaIdAdmin').textContent = personaId;
-      if (!esAdmin) document.getElementById('panelEditor').classList.add('hidden');
+
+      if (!esAdmin) {
+        document.getElementById('panelEditor').classList.add('hidden');
+      }
     }
 
     function toqueSecretoAdmin() {
       if (esAdmin) return toggleEditor(true);
+
       toquesAdmin += 1;
       clearTimeout(timerToques);
-      timerToques = setTimeout(() => { toquesAdmin = 0; }, 1600);
+
+      timerToques = setTimeout(() => {
+        toquesAdmin = 0;
+      }, 1600);
+
       if (toquesAdmin >= 5) {
         toquesAdmin = 0;
+
         if (prompt('PIN de administrador:') === PIN_ADMIN) {
           sessionStorage.setItem('capsula_admin_ok', '1');
           esAdmin = true;
@@ -494,14 +513,17 @@
     function salirModoAdmin() {
       sessionStorage.removeItem('capsula_admin_ok');
       esAdmin = false;
+
       const u = new URL(window.location.href);
       u.searchParams.delete('modo');
       history.replaceState(null, '', u.toString());
+
       aplicarEstadoAdmin();
     }
 
     function fusionarDatos(base, fuente) {
       if (!fuente || typeof fuente !== 'object') return { ...base };
+
       return {
         ...base,
         ...fuente,
@@ -515,25 +537,36 @@
       aplicarEstadoAdmin();
 
       let remoto = null;
+
       try {
-        const r = await fetch(`./personas/${encodeURIComponent(personaId)}.json?v=${Date.now()}`, { cache: 'no-store' });
+        const r = await fetch(`./personas/${encodeURIComponent(personaId)}.json?v=${Date.now()}`, {
+          cache: 'no-store'
+        });
+
         if (r.ok) remoto = await r.json();
       } catch {}
 
       let local = null;
+
       try {
         const raw = localStorage.getItem(keyPersona(personaId));
         if (raw) local = JSON.parse(raw);
       } catch {}
 
       let combinado = fusionarDatos(BASE, remoto);
-      if (esAdmin && local) combinado = fusionarDatos(combinado, local);
+
+      if (esAdmin && local) {
+        combinado = fusionarDatos(combinado, local);
+      }
+
       data = combinado;
 
       audioTemporal = '';
       nombreAudioTemporal = '';
+
       if (esAdmin && !data.musica) {
         const guardadoDB = await leerAudioDB(personaId);
+
         if (guardadoDB?.base64) {
           audioTemporal = guardadoDB.base64;
           nombreAudioTemporal = guardadoDB.nombre || 'Audio local';
@@ -545,11 +578,16 @@
     }
 
     function escAttr(v) {
-      return String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;');
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;');
     }
 
     function renderGaleria(fotos) {
       const lista = fotos || [];
+
       document.getElementById('galeriaGrid').innerHTML = lista.length
         ? lista.map((url, idx) => `
             <button type="button" data-foto-idx="${idx}" onclick="verFotoPorIndice(${idx})" class="aspect-square rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
@@ -595,6 +633,7 @@
 
     function configurarReproductor() {
       const fuente = audioTemporal || data.musica || '';
+
       audioEl.pause();
       discoEl.classList.remove('girando');
       document.getElementById('btnPlayAudio').textContent = 'Play';
@@ -606,6 +645,7 @@
       } else {
         audioEl.removeAttribute('src');
         audioEl.load();
+
         document.getElementById('estadoAudio').textContent = data.youtubeUrl
           ? 'Reproducción de prueba en YouTube'
           : 'Sin audio en este enlace';
@@ -617,25 +657,32 @@
     function poblarCatalogoAudio(valorActual = '') {
       const sel = document.getElementById('selCatalogoAudio');
       if (!sel) return;
+
       const opciones = [...CATALOGO_AUDIOS];
+
       if (valorActual && !opciones.some(o => o.value === valorActual)) {
         opciones.push({ label: `Actual (${valorActual})`, value: valorActual });
       }
+
       sel.innerHTML = opciones
         .map(o => `<option value="${escAttr(o.value)}">${escAttr(o.label)}</option>`)
         .join('');
+
       sel.value = CATALOGO_AUDIOS.some(o => o.value === valorActual) ? valorActual : '';
     }
 
     function aplicarCatalogoAudio(valor) {
       if (!esAdmin) return;
+
       audioTemporal = '';
       nombreAudioTemporal = '';
       edMusica.value = valor;
       data.musica = valor;
+
       document.getElementById('nombreAudioSubido').textContent = valor
         ? `Seleccionado del catálogo: ${valor}`
         : 'Sin archivo local seleccionado';
+
       configurarReproductor();
     }
 
@@ -649,10 +696,15 @@
       document.getElementById('textoCarta').textContent = data.carta;
 
       const tel = String(data.whatsapp || '').replace(/\D/g, '');
-      document.getElementById('enlaceWA').href = tel ? `https://wa.me/${tel}?text=${encodeURIComponent('Hola, vi la cápsula QR de ' + data.titulo)}` : '#';
+
+      document.getElementById('enlaceWA').href = tel
+        ? `https://wa.me/${tel}?text=${encodeURIComponent('Hola, vi la cápsula QR de ' + data.titulo)}`
+        : '#';
 
       const hitos = data.hitos || [];
+
       document.getElementById('contadorHitos').textContent = `${hitos.length} momentos`;
+
       document.getElementById('listaHitos').innerHTML = hitos.length
         ? hitos.map((h, i) => `
             <div class="relative bg-slate-950/75 border border-slate-800 rounded-2xl p-3.5">
@@ -667,55 +719,74 @@
       renderGaleria(data.fotos);
 
       const url = linkPublico(personaId);
+
       document.getElementById('urlActualTexto').textContent = url;
-      document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
+      document.getElementById('qrImg').src =
+        `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
 
       configurarReproductor();
     }
 
     function usarRespaldoAudio() {
       if (!esAdmin) return;
+
       audioTemporal = '';
       nombreAudioTemporal = '';
       edMusica.value = AUDIO_RESPALDO;
+
       poblarCatalogoAudio(AUDIO_RESPALDO);
+
       document.getElementById('nombreAudioSubido').textContent = 'Usando MP3 de prueba';
+
       data.musica = AUDIO_RESPALDO;
       configurarReproductor();
     }
 
     function vaciarGaleria() {
       if (!esAdmin) return;
+
       edFotos.value = '';
       data.fotos = [];
+
       document.getElementById('estadoGaleriaArchivos').textContent = 'Galería vacía';
+
       renderGaleria([]);
     }
 
     function vaciarHitos() {
       if (!esAdmin) return;
+
       edHitos.value = '';
       data.hitos = [];
+
       document.getElementById('contadorHitos').textContent = '0 momentos';
-      document.getElementById('listaHitos').innerHTML = `<p class="text-xs text-slate-400 py-2">Sin momentos registrados.</p>`;
+      document.getElementById('listaHitos').innerHTML =
+        `<p class="text-xs text-slate-400 py-2">Sin momentos registrados.</p>`;
     }
 
     function comprimirImagenArchivo(file, maxW = 800, calidad = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
+
         reader.onload = () => {
           const img = new Image();
+
           img.onload = () => {
             const scale = Math.min(1, maxW / img.width);
             const canvas = document.createElement('canvas');
+
             canvas.width = Math.max(1, Math.round(img.width * scale));
             canvas.height = Math.max(1, Math.round(img.height * scale));
+
             canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+
             resolve(canvas.toDataURL('image/jpeg', calidad));
           };
+
           img.onerror = reject;
           img.src = String(reader.result || '');
         };
+
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
@@ -723,85 +794,123 @@
 
     async function cargarPortadaArchivo(e) {
       if (!esAdmin) return;
+
       const file = e.target.files?.[0];
       if (!file) return;
+
       document.getElementById('nombreFotoPortada').textContent = file.name;
+
       const comprimida = await comprimirImagenArchivo(file, 800, 0.82);
+
       edPortada.value = comprimida;
       data.portada = comprimida;
+
       document.getElementById('fotoPortada').src = comprimida;
       document.getElementById('fotoDisco').src = comprimida;
+
       e.target.value = '';
     }
 
     async function cargarGaleriaArchivos(e) {
       if (!esAdmin) return;
+
       const archivos = Array.from(e.target.files || []);
       if (!archivos.length) return;
+
       const estado = document.getElementById('estadoGaleriaArchivos');
+
       estado.textContent = `Procesando ${archivos.length}...`;
 
       const nuevas = [];
+
       for (const archivo of archivos) {
-        try { nuevas.push(await comprimirImagenArchivo(archivo, 720, 0.72)); } catch {}
+        try {
+          nuevas.push(await comprimirImagenArchivo(archivo, 720, 0.72));
+        } catch {}
       }
+
       const actuales = edFotos.value.split('\n').map(s => s.trim()).filter(Boolean);
       const combinadas = [...actuales, ...nuevas];
+
       edFotos.value = combinadas.join('\n');
       data.fotos = combinadas;
+
       estado.textContent = `+${nuevas.length} agregadas`;
+
       renderGaleria(combinadas);
+
       e.target.value = '';
     }
 
     function cargarAudioLocal(e) {
       if (!esAdmin) return;
+
       const file = e.target.files?.[0];
       if (!file) return;
+
       nombreAudioTemporal = file.name;
-      document.getElementById('nombreAudioSubido').textContent = `${file.name} (borrador local)`;
+
+      document.getElementById('nombreAudioSubido').textContent =
+        `${file.name} (borrador local)`;
 
       const reader = new FileReader();
+
       reader.onload = () => {
         audioTemporal = String(reader.result || '');
         edMusica.value = '';
+
         poblarCatalogoAudio('');
+
         if (!edTituloCancion.value.trim()) {
           edTituloCancion.value = file.name.replace(/\.[^.]+$/, '');
         }
+
         data.tituloCancion = edTituloCancion.value.trim();
+
         configurarReproductor();
       };
+
       reader.readAsDataURL(file);
       e.target.value = '';
     }
 
     function toggleAudio() {
       if (!audioEl.src) return;
+
       if (audioEl.paused) {
         audioEl.play().then(() => {
           discoEl.classList.add('girando');
+
           document.getElementById('btnPlayAudio').textContent = 'Pausa';
           document.getElementById('estadoAudio').textContent = 'Reproduciendo...';
         }).catch(() => {
-          document.getElementById('estadoAudio').textContent = 'No se pudo reproducir el archivo';
+          document.getElementById('estadoAudio').textContent =
+            'No se pudo reproducir el archivo';
         });
       } else {
         audioEl.pause();
         discoEl.classList.remove('girando');
+
         document.getElementById('btnPlayAudio').textContent = 'Play';
         document.getElementById('estadoAudio').textContent = 'Pausado';
       }
     }
 
     function buscarAudio(v) {
-      if (audioEl.duration) audioEl.currentTime = (Number(v) / 100) * audioEl.duration;
+      if (audioEl.duration) {
+        audioEl.currentTime = (Number(v) / 100) * audioEl.duration;
+      }
     }
 
     audioEl.addEventListener('timeupdate', () => {
       if (!audioEl.duration) return;
-      document.getElementById('barraAudio').value = (audioEl.currentTime / audioEl.duration) * 100;
-      const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+      document.getElementById('barraAudio').value =
+        (audioEl.currentTime / audioEl.duration) * 100;
+
+      const fmt = s =>
+        `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
       document.getElementById('tiempoActual').textContent = fmt(audioEl.currentTime);
       document.getElementById('tiempoTotal').textContent = fmt(audioEl.duration);
     });
@@ -809,21 +918,50 @@
     function actualizarContador() {
       const inicio = parsearFechaLocal(data.fechaBase);
       const diff = Math.max(0, Date.now() - inicio.getTime());
+
       document.getElementById('cntDias').textContent = Math.floor(diff / 86400000);
-      document.getElementById('cntHoras').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
-      document.getElementById('cntMin').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-      document.getElementById('cntSeg').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+
+      document.getElementById('cntHoras').textContent =
+        String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+
+      document.getElementById('cntMin').textContent =
+        String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+
+      document.getElementById('cntSeg').textContent =
+        String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+
       document.getElementById('fechaInicioTexto').textContent =
-        `Desde ${inicio.toLocaleDateString('es-HN', { day: '2-digit', month: 'short', year: 'numeric' })} · ${inicio.toLocaleTimeString('es-HN', { hour: '2-digit', minute: '2-digit' })}`;
+        `Desde ${inicio.toLocaleDateString('es-HN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        })} · ${inicio.toLocaleTimeString('es-HN', {
+          hour: '2-digit',
+          minute: '2-digit'
+        })}`;
     }
 
-    function toggleSobre() { document.getElementById('sobreBox').classList.toggle('sobre-abierto'); }
-    function verFoto(u) { document.getElementById('modalFotoImg').src = u; document.getElementById('modalFoto').classList.remove('hidden'); }
-    function cerrarFoto() { document.getElementById('modalFoto').classList.add('hidden'); }
-    function copiarEnlace() { navigator.clipboard?.writeText(linkPublico(personaId)); alert('Enlace copiado.'); }
+    function toggleSobre() {
+      document.getElementById('sobreBox').classList.toggle('sobre-abierto');
+    }
+
+    function verFoto(u) {
+      document.getElementById('modalFotoImg').src = u;
+      document.getElementById('modalFoto').classList.remove('hidden');
+    }
+
+    function cerrarFoto() {
+      document.getElementById('modalFoto').classList.add('hidden');
+    }
+
+    function copiarEnlace() {
+      navigator.clipboard?.writeText(linkPublico(personaId));
+      alert('Enlace copiado.');
+    }
 
     function toggleEditor(abrir) {
       if (!esAdmin) return;
+
       if (abrir) {
         edId.value = personaId;
         edOcasion.value = data.ocasion;
@@ -833,103 +971,33 @@
         edPortada.value = data.portada;
         edTituloCancion.value = data.tituloCancion;
         edMusica.value = audioTemporal ? '' : data.musica;
+
         poblarCatalogoAudio(audioTemporal ? '' : data.musica);
+
         edYoutube.value = data.youtubeUrl || '';
         edWA.value = data.whatsapp;
         edCarta.value = data.carta;
         edFotos.value = (data.fotos || []).join('\n');
-        edHitos.value = (data.hitos || []).map(h => `${h.fecha} | ${h.titulo} | ${h.nota}`).join('\n');
-        ghToken.value = localStorage.getItem(GH_TOKEN_KEY) || '';
+
+        edHitos.value = (data.hitos || [])
+          .map(h => `${h.fecha} | ${h.titulo} | ${h.nota}`)
+          .join('\n');
+
         document.getElementById('nombreAudioSubido').textContent = audioTemporal
           ? `${nombreAudioTemporal} (borrador local)`
           : 'Sin archivo local seleccionado';
       }
+
       panelEditor.classList.toggle('hidden', !abrir);
-    }
-
-    function borrarTokenGitHub() {
-      localStorage.removeItem(GH_TOKEN_KEY);
-      ghToken.value = '';
-      document.getElementById('estadoGitHub').textContent = 'Token borrado de este navegador.';
-    }
-
-    function utf8ToBase64(str) {
-      const bytes = new TextEncoder().encode(str);
-      let binary = '';
-      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-      return btoa(binary);
-    }
-
-    async function publicarEnGitHub() {
-      if (!esAdmin) return;
-      const token = ghToken.value.trim();
-      if (!token) {
-        document.getElementById('estadoGitHub').textContent = 'Pega tu token Fine-grained de GitHub primero.';
-        return;
-      }
-      localStorage.setItem(GH_TOKEN_KEY, token);
-
-      const idDestino = sanitizarId(edId.value || personaId);
-      const payload = {
-        ocasion: edOcasion.value.trim(),
-        titulo: edTitulo.value.trim(),
-        subtitulo: edSubtitulo.value.trim(),
-        fechaBase: edFecha.value || formatoDatetimeLocal(new Date()),
-        portada: edPortada.value.trim(),
-        tituloCancion: edTituloCancion.value.trim(),
-        musica: edMusica.value.trim(),
-        youtubeUrl: edYoutube.value.trim(),
-        whatsapp: edWA.value.trim(),
-        carta: edCarta.value,
-        fotos: edFotos.value.split('\n').map(s => s.trim()).filter(Boolean),
-        hitos: edHitos.value.split('\n').map(l => {
-          const [fecha = '', titulo = '', nota = ''] = l.split('|').map(x => x.trim());
-          return { fecha, titulo, nota };
-        }).filter(h => h.titulo || h.nota)
-      };
-
-      const ruta = `personas/${idDestino}.json`;
-      const url = `https://api.github.com/repos/${GH_CONFIG.owner}/${GH_CONFIG.repo}/contents/${ruta}`;
-      const headers = {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/vnd.github+json',
-        'Content-Type': 'application/json'
-      };
-
-      const estadoEl = document.getElementById('estadoGitHub');
-      estadoEl.textContent = `Subiendo ${ruta}...`;
-
-      try {
-        let sha;
-        const check = await fetch(`${url}?ref=${GH_CONFIG.branch}`, { headers, cache: 'no-store' });
-        if (check.ok) {
-          const existing = await check.json();
-          sha = existing.sha;
-        }
-
-        const res = await fetch(url, {
-          method: 'PUT',
-          headers,
-          body: JSON.stringify({
-            message: `Actualizar ${ruta}`,
-            content: utf8ToBase64(JSON.stringify(payload, null, 2)),
-            branch: GH_CONFIG.branch,
-            ...(sha ? { sha } : {})
-          })
-        });
-
-        if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
-        estadoEl.textContent = `Listo: ${ruta} publicado. Espera 1-2 min y abre ${linkPublico(idDestino)}`;
-      } catch (err) {
-        estadoEl.textContent = `Error: ${err.message}`;
-      }
     }
 
     async function guardarPersona() {
       if (!esAdmin) return;
+
       const nuevoId = sanitizarId(edId.value || personaId);
       const musicaInput = edMusica.value.trim();
       const musicaFinal = musicaInput || '';
+
       if (musicaInput) {
         audioTemporal = '';
         nombreAudioTemporal = '';
@@ -946,14 +1014,25 @@
         youtubeUrl: edYoutube.value.trim(),
         whatsapp: edWA.value.trim(),
         carta: edCarta.value,
-        fotos: edFotos.value.split('\n').map(s => s.trim()).filter(Boolean),
-        hitos: edHitos.value.split('\n').map(l => {
-          const [fecha = '', titulo = '', nota = ''] = l.split('|').map(x => x.trim());
-          return { fecha, titulo, nota };
-        }).filter(h => h.titulo || h.nota)
+
+        fotos: edFotos.value
+          .split('\n')
+          .map(s => s.trim())
+          .filter(Boolean),
+
+        hitos: edHitos.value
+          .split('\n')
+          .map(l => {
+            const [fecha = '', titulo = '', nota = ''] =
+              l.split('|').map(x => x.trim());
+
+            return { fecha, titulo, nota };
+          })
+          .filter(h => h.titulo || h.nota)
       };
 
       let guardadoLocalOK = true;
+
       try {
         localStorage.setItem(keyPersona(nuevoId), JSON.stringify(data));
       } catch {
@@ -962,20 +1041,28 @@
 
       try {
         if (audioTemporal) {
-          await guardarAudioDB(nuevoId, audioTemporal, nombreAudioTemporal || 'cancion.mp3');
+          await guardarAudioDB(
+            nuevoId,
+            audioTemporal,
+            nombreAudioTemporal || 'cancion.mp3'
+          );
         } else if (musicaInput) {
           await borrarAudioDB(nuevoId);
         }
       } catch {}
 
       if (!guardadoLocalOK) {
-        alert('Las fotos pesan mucho para localStorage; el audio quedó en este teléfono, pero Descarga el JSON y sube fotos/MP3 a GitHub para entregar.');
+        alert('Las fotos pesan mucho para localStorage; el audio quedó en este teléfono, pero descarga el JSON y sube fotos/MP3 a GitHub para entregar.');
       }
 
       const u = new URL(window.location.href);
+
       u.searchParams.set('id', nuevoId);
+
       history.replaceState(null, '', u.toString());
+
       personaId = nuevoId;
+
       aplicarEstadoAdmin();
       render();
       actualizarContador();
@@ -984,32 +1071,51 @@
 
     function exportarJSON() {
       if (!esAdmin) return;
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+
+      const blob = new Blob(
+        [JSON.stringify(data, null, 2)],
+        { type: 'application/json' }
+      );
+
       const a = document.createElement('a');
+
       a.href = URL.createObjectURL(blob);
       a.download = `${personaId}.json`;
       a.click();
+
+      URL.revokeObjectURL(a.href);
     }
 
     function importarJSON(e) {
       if (!esAdmin) return;
+
       const f = e.target.files?.[0];
       if (!f) return;
+
       const r = new FileReader();
+
       r.onload = () => {
         try {
           const parsed = JSON.parse(String(r.result || ''));
+
           audioTemporal = '';
           nombreAudioTemporal = '';
+
           data = fusionarDatos(BASE, parsed);
-          try { localStorage.setItem(keyPersona(personaId), JSON.stringify(data)); } catch {}
+
+          try {
+            localStorage.setItem(keyPersona(personaId), JSON.stringify(data));
+          } catch {}
+
           render();
           actualizarContador();
           toggleEditor(false);
+
         } catch (err) {
           alert('JSON inválido: ' + err.message);
         }
       };
+
       r.readAsText(f);
       e.target.value = '';
     }
