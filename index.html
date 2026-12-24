@@ -3,778 +3,284 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cápsula QR</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Publicador Cápsula QR - GitHub</title>
   <style>
     body {
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1e293b 0%, #090d16 55%, #05070d 100%);
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      margin: 0;
+      padding: 20px;
     }
-    .glass {
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(251, 191, 36, 0.18);
+    .panel {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px;
+      display: grid;
+      gap: 12px;
     }
-    .sobre-solapa {
-      transform-origin: top center;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: grid;
+      gap: 6px;
     }
-    .sobre-abierto .sobre-solapa {
-      transform: rotateX(180deg);
+    input, textarea, button {
+      width: 100%;
+      box-sizing: border-box;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 12px;
+      font-size: 0.95rem;
     }
-    .carta-papel {
-      transform: translateY(28px);
-      opacity: 0;
-      transition: all 0.55s ease 0.2s;
+    textarea {
+      min-height: 180px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
     }
-    .sobre-abierto .carta-papel {
-      transform: translateY(0);
-      opacity: 1;
+    .row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
     }
-    @keyframes girarVinilo {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    button {
+      background: #2563eb;
+      border-color: #3b82f6;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .vinilo {
-      position: relative;
-      background:
-        repeating-radial-gradient(
-          circle at center,
-          #090d16 0px,
-          #090d16 2px,
-          #1e293b 3px,
-          #090d16 4px
-        );
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), inset 0 0 12px rgba(0, 0, 0, 0.9);
-      animation: girarVinilo 6s linear infinite;
-      animation-play-state: paused;
+    button.secondary {
+      background: #334155;
+      border-color: #64748b;
+      width: auto;
     }
-    .vinilo::after {
-      content: "";
-      position: absolute;
-      inset: 34%;
-      border-radius: 9999px;
-      border: 2px solid rgba(245, 158, 11, 0.75);
-      pointer-events: none;
-    }
-    .vinilo.girando {
-      animation-play-state: running;
+    .estado {
+      white-space: pre-wrap;
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.85rem;
+      color: #93c5fd;
     }
   </style>
 </head>
-<body class="text-slate-100 min-h-screen pb-24">
-  <header class="sticky top-0 z-30 glass border-b border-amber-500/20">
-    <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <button type="button" id="btnToqueAdmin" onclick="toqueSecretoAdmin()" title="Admin"
-          class="h-4 w-4 rounded-full bg-amber-400/20 flex items-center justify-center shrink-0">
-          <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
-        </button>
-        <span id="badgeOcasion" class="text-xs font-semibold uppercase tracking-wider text-amber-300 truncate">Aniversario</span>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" onclick="copiarEnlace()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
-          Copiar link
-        </button>
-        <button type="button" id="btnAbrirEditor" onclick="toggleEditor(true)" class="hidden text-xs px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold">
-          Editar
-        </button>
-      </div>
-    </div>
-  </header>
+<body>
+  <div class="panel">
+    <h2>Publicar cápsula en GitHub Pages</h2>
 
-  <main class="max-w-xl mx-auto px-4 pt-6 space-y-6">
-    <section class="glass rounded-3xl p-6 text-center space-y-4 shadow-2xl">
-      <div class="w-28 h-28 mx-auto rounded-full p-1 bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-600">
-        <img id="fotoPortada" src="" alt="Portada" class="w-full h-full object-cover rounded-full bg-slate-900" />
+    <label>
+      Token GitHub (Fine-grained, solo repo Tarjeta, Contents Read &amp; Write)
+      <div class="row">
+        <input id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off" />
+        <button type="button" class="secondary" id="btnLimpiarToken">Borrar</button>
       </div>
-      <div class="space-y-1">
-        <h1 id="tituloHistoria" class="text-2xl sm:text-3xl font-extrabold text-white"></h1>
-        <p id="subtituloHistoria" class="text-sm text-amber-200/90"></p>
-      </div>
+    </label>
 
-      <div class="grid grid-cols-4 gap-2 pt-1">
-        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
-          <p id="cntDias" class="text-xl font-bold text-amber-400 tabular-nums">0</p>
-          <p class="text-[11px] text-slate-400">Días</p>
-        </div>
-        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
-          <p id="cntHoras" class="text-xl font-bold text-white tabular-nums">00</p>
-          <p class="text-[11px] text-slate-400">Horas</p>
-        </div>
-        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
-          <p id="cntMin" class="text-xl font-bold text-white tabular-nums">00</p>
-          <p class="text-[11px] text-slate-400">Min</p>
-        </div>
-        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
-          <p id="cntSeg" class="text-xl font-bold text-white tabular-nums">00</p>
-          <p class="text-[11px] text-slate-400">Seg</p>
-        </div>
-      </div>
+    <label>
+      ID de la cápsula (genera personas/&lt;id&gt;.json)
+      <input id="capsulaId" type="text" value="persona-1" />
+    </label>
 
-      <div class="bg-slate-950/90 border border-amber-500/25 rounded-2xl p-4 text-left space-y-3">
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <div id="discoVinilo" class="vinilo w-16 h-16 rounded-full shrink-0 flex items-center justify-center">
-              <img id="fotoDisco" src="" alt="Carátula" class="w-7 h-7 rounded-full object-cover border-2 border-amber-400 z-10" />
-            </div>
-            <div class="min-w-0">
-              <p class="text-[10px] uppercase tracking-wider text-amber-300 font-semibold">Canción de la cápsula</p>
-              <p id="tituloCancion" class="text-sm font-bold text-white truncate"></p>
-              <p id="estadoAudio" class="text-[11px] text-slate-400">Listo para reproducir</p>
-            </div>
-          </div>
-          <button type="button" id="btnPlayAudio" onclick="toggleAudio()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shrink-0">
-            Play
-          </button>
-        </div>
+    <label>
+      Audio MP3 (opcional; si Android bloquea el selector, déjalo vacío)
+      <input id="audioFile" type="file" accept="audio/mpeg,.mp3,audio/*" />
+    </label>
 
-        <div class="space-y-2">
-          <input id="barraAudio" type="range" min="0" max="100" value="0" step="0.1" oninput="buscarAudio(this.value)" class="w-full accent-amber-400 cursor-pointer" />
-          <div class="flex flex-wrap items-center justify-between text-[11px] text-slate-400 tabular-nums">
-            <span id="tiempoActual">0:00</span>
-            <span id="tiempoTotal">0:00</span>
-          </div>
-          <audio id="audioPlayer" preload="metadata"></audio>
-        </div>
-      </div>
+    <label>
+      JSON de la cápsula
+      <textarea id="jsonData">{
+  "nombre": "Ejemplo",
+  "fechaBase": "2022-06-15T18:00",
+  "musica": "./cancion.mp3",
+  "portada": "",
+  "fotos": []
+}</textarea>
+    </label>
 
-      <a id="enlaceWA" href="#" target="_blank" rel="noopener noreferrer" class="inline-block text-xs px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">
-        Enviar dedicatoria WA
-      </a>
-    </section>
-
-    <section class="glass rounded-3xl p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300">Carta interactiva</h2>
-        <button type="button" onclick="toggleSobre()" class="text-xs text-slate-300 underline">Abrir / Cerrar</button>
-      </div>
-      <div id="sobreBox" onclick="toggleSobre()" class="cursor-pointer select-none">
-        <div class="relative bg-gradient-to-br from-amber-500/20 to-slate-900 border border-amber-400/30 rounded-2xl p-5 overflow-hidden">
-          <div class="sobre-solapa flex items-center justify-between pb-3 mb-3 border-b border-amber-400/20">
-            <span class="text-xs font-semibold text-amber-200">Toca para leer el mensaje</span>
-            <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300">Cápsula</span>
-          </div>
-          <div id="textoCarta" class="carta-papel text-sm leading-relaxed text-slate-100 whitespace-pre-line"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="glass rounded-3xl p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300">Línea de tiempo</h2>
-        <span id="contadorHitos" class="text-[11px] text-slate-400"></span>
-      </div>
-      <div id="listaHitos" class="relative space-y-4 border-l-2 border-amber-400/40 pl-5 ml-2"></div>
-    </section>
-
-    <section class="glass rounded-3xl p-5 space-y-3">
-      <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300">Galería de recuerdos</h2>
-      <div id="galeriaGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
-    </section>
-
-    <section class="glass rounded-3xl p-5 text-center space-y-3">
-      <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300">Código QR</h2>
-      <div class="inline-block bg-white p-3 rounded-2xl shadow-lg">
-        <img id="qrImg" alt="QR" class="w-40 h-40 object-contain" />
-      </div>
-      <p id="urlActualTexto" class="text-[11px] text-slate-400 break-all"></p>
-    </section>
-  </main>
-
-  <div id="modalFoto" onclick="cerrarFoto()" class="fixed inset-0 z-50 hidden bg-black/90 flex items-center justify-center p-4">
-    <img id="modalFotoImg" src="" alt="Vista ampliada" class="max-h-[85vh] max-w-full rounded-2xl" />
+    <button type="button" id="btnPublicar">Publicar en GitHub</button>
+    <div id="estado" class="estado">Listo.</div>
   </div>
 
-  <aside id="panelEditor" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex justify-end">
-    <div class="w-full max-w-md bg-slate-900 border-l border-amber-500/25 h-full overflow-y-auto p-5 space-y-4 text-xs">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 sticky top-0 bg-slate-900 z-10">
-        <div>
-          <h3 class="text-base font-bold text-white">Editor por persona</h3>
-          <p class="text-slate-400">ID activo: <code id="etiquetaIdAdmin" class="text-amber-300"></code></p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="salirModoAdmin()" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
-            Salir admin
-          </button>
-          <button type="button" onclick="toggleEditor(false)" class="text-2xl leading-none text-slate-400 hover:text-white px-1">&times;</button>
-        </div>
-      </div>
-
-      <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 space-y-3">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Datos generales</p>
-        <div>
-          <label class="block text-slate-400 mb-1">ID de la persona (ej. maria-lopez)</label>
-          <input id="edId" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-slate-400 mb-1">Ocasión</label>
-            <input id="edOcasion" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">WhatsApp</label>
-            <input id="edWA" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-slate-400 mb-1">Título</label>
-          <input id="edTitulo" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-        </div>
-        <div>
-          <label class="block text-slate-400 mb-1">Subtítulo</label>
-          <input id="edSubtitulo" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-        </div>
-        <div>
-          <label class="block text-slate-400 mb-1">Fecha base</label>
-          <input id="edFecha" type="datetime-local" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-        </div>
-      </div>
-
-      <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Portada y canción</p>
-        <div>
-          <label class="block text-slate-400 mb-1">Foto portada (URL, ruta o archivo)</label>
-          <input id="edPortada" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-          <div class="mt-2 flex items-center gap-2">
-            <label class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer font-semibold">
-              Elegir foto
-              <input type="file" accept="image/*" class="hidden" onchange="cargarPortadaArchivo(event)" />
-            </label>
-            <span id="nombreFotoPortada" class="text-[11px] text-slate-400 truncate">Sin archivo</span>
-          </div>
-        </div>
-        <div>
-          <label class="block text-slate-400 mb-1">Nombre canción</label>
-          <input id="edTituloCancion" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-        </div>
-        <div>
-          <label class="block text-slate-400 mb-1">Ruta MP3 en repo</label>
-          <input id="edMusica" type="text" placeholder="./audio/cancion.mp3" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-        </div>
-        <div class="flex flex-wrap items-center gap-2 pt-1">
-          <label class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold cursor-pointer">
-            Subir canción
-            <input type="file" accept="audio/*" class="hidden" onchange="cargarAudioLocal(event)" />
-          </label>
-          <button type="button" onclick="usarRespaldoAudio()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
-            MP3 de prueba
-          </button>
-        </div>
-        <p id="nombreAudioSubido" class="text-[11px] text-slate-400 truncate">Sin archivo local seleccionado</p>
-      </div>
-
-      <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Carta, galería e hitos</p>
-        <div>
-          <label class="block text-slate-400 mb-1">Carta</label>
-          <textarea id="edCarta" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></textarea>
-        </div>
-        <div>
-          <label class="block text-slate-400 mb-1">Galería (1 URL o ruta por línea)</label>
-          <textarea id="edFotos" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></textarea>
-          <div class="mt-2 flex flex-wrap items-center gap-2">
-            <label class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer font-semibold">
-              Agregar fotos
-              <input type="file" accept="image/*" multiple class="hidden" onchange="cargarGaleriaArchivos(event)" />
-            </label>
-            <button type="button" onclick="vaciarGaleria()" class="px-3 py-1.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-800">
-              Vaciar
-            </button>
-            <span id="estadoGaleriaArchivos" class="text-[11px] text-slate-400 truncate">Sin archivos</span>
-          </div>
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="text-slate-400">Hitos (Fecha | Título | Nota)</label>
-            <button type="button" onclick="vaciarHitos()" class="text-[11px] text-rose-300 underline">Vaciar hitos</button>
-          </div>
-          <textarea id="edHitos" rows="5" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></textarea>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2 pt-1 pb-4">
-        <button type="button" onclick="guardarPersona()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3 rounded-xl">Guardar</button>
-        <button type="button" onclick="exportarJSON()" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold py-3 rounded-xl border border-slate-700">Descargar JSON</button>
-        <label class="col-span-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-2.5 rounded-xl border border-slate-700 text-center cursor-pointer">
-          Importar JSON de persona
-          <input type="file" accept=".json" class="hidden" onchange="importarJSON(event)" />
-        </label>
-      </div>
-    </div>
-  </aside>
-
   <script>
-    const PIN_ADMIN = '2026';
-    const AUDIO_RESPALDO = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
-    const DB_NAME = 'capsula_qr_db';
-    const DB_STORE = 'audios';
-
-    const params = new URLSearchParams(window.location.search);
-    let esAdmin = params.get('modo') === 'admin' || sessionStorage.getItem('capsula_admin_ok') === '1';
-    let personaId = sanitizarId(params.get('id') || 'pedido-1');
-    let toquesAdmin = 0;
-    let timerToques = null;
-    let audioTemporal = '';
-    let nombreAudioTemporal = '';
-
-    const BASE = {
-      ocasion: 'Aniversario',
-      titulo: 'David & Paola',
-      subtitulo: 'Una cápsula con nuestros mejores momentos, fechas y recuerdos.',
-      fechaBase: '2022-06-15T18:00',
-      portada: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80',
-      tituloCancion: 'Nuestra canción especial',
-      musica: AUDIO_RESPALDO,
-      whatsapp: '50499999999',
-      carta: 'Gracias por cada risa, cada viaje y cada día compartido.',
-      fotos: [],
-      hitos: []
+    const GITHUB_CONFIG = {
+      owner: "tiktok6890000",
+      repo: "Tarjeta",
+      branch: "main"
     };
 
-    let data = structuredClone(BASE);
-    const audioEl = document.getElementById('audioPlayer');
-    const discoEl = document.getElementById('discoVinilo');
+    const STORAGE_TOKEN_KEY = "tarjeta_gh_token_v1";
 
-    function sanitizarId(v) {
-      return String(v || 'pedido-1').toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'pedido-1';
-    }
-    function keyPersona(id) { return `capsula_persona_${id}`; }
-    function linkPublico(id = personaId) {
-      const u = new URL(window.location.href);
-      u.searchParams.delete('modo');
-      u.searchParams.delete('v');
-      u.searchParams.set('id', id);
-      return u.toString();
-    }
+    const elToken = document.getElementById("ghToken");
+    const elId = document.getElementById("capsulaId");
+    const elAudio = document.getElementById("audioFile");
+    const elJson = document.getElementById("jsonData");
+    const elEstado = document.getElementById("estado");
+    const btnPublicar = document.getElementById("btnPublicar");
+    const btnLimpiarToken = document.getElementById("btnLimpiarToken");
 
-    function abrirDBAudio() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
+    elToken.value = localStorage.getItem(STORAGE_TOKEN_KEY) || "";
+    elToken.addEventListener("input", () => {
+      localStorage.setItem(STORAGE_TOKEN_KEY, elToken.value.trim());
+    });
+
+    btnLimpiarToken.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_TOKEN_KEY);
+      elToken.value = "";
+      setEstado("Token borrado del navegador.");
+    });
+
+    function setEstado(msg) {
+      elEstado.textContent = msg;
     }
 
-    async function guardarAudioDB(id, base64, nombre) {
-      const db = await abrirDBAudio();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(DB_STORE, 'readwrite');
-        tx.objectStore(DB_STORE).put({ base64, nombre }, id);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    async function leerAudioDB(id) {
-      const db = await abrirDBAudio();
-      return new Promise((resolve) => {
-        const tx = db.transaction(DB_STORE, 'readonly');
-        const req = tx.objectStore(DB_STORE).get(id);
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => resolve(null);
-      });
-    }
-
-    async function borrarAudioDB(id) {
-      const db = await abrirDBAudio();
-      return new Promise((resolve) => {
-        const tx = db.transaction(DB_STORE, 'readwrite');
-        tx.objectStore(DB_STORE).delete(id);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
-      });
-    }
-
-    function aplicarEstadoAdmin() {
-      document.getElementById('btnAbrirEditor').classList.toggle('hidden', !esAdmin);
-      document.getElementById('etiquetaIdAdmin').textContent = personaId;
-      if (!esAdmin) document.getElementById('panelEditor').classList.add('hidden');
-    }
-
-    function toqueSecretoAdmin() {
-      if (esAdmin) return toggleEditor(true);
-      toquesAdmin += 1;
-      clearTimeout(timerToques);
-      timerToques = setTimeout(() => { toquesAdmin = 0; }, 1600);
-      if (toquesAdmin >= 5) {
-        toquesAdmin = 0;
-        if (prompt('PIN de administrador:') === PIN_ADMIN) {
-          sessionStorage.setItem('capsula_admin_ok', '1');
-          esAdmin = true;
-          aplicarEstadoAdmin();
-          toggleEditor(true);
-        }
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
       }
+      return btoa(binary);
     }
 
-    function salirModoAdmin() {
-      sessionStorage.removeItem('capsula_admin_ok');
-      esAdmin = false;
-      const u = new URL(window.location.href);
-      u.searchParams.delete('modo');
-      history.replaceState(null, '', u.toString());
-      aplicarEstadoAdmin();
-    }
-
-    function fusionarDatos(base, fuente) {
-      if (!fuente || typeof fuente !== 'object') return { ...base };
-      return {
-        ...base,
-        ...fuente,
-        fotos: Array.isArray(fuente.fotos) ? fuente.fotos : base.fotos,
-        hitos: Array.isArray(fuente.hitos) ? fuente.hitos : base.hitos
-      };
-    }
-
-    async function cargarPersona(id) {
-      personaId = sanitizarId(id);
-      aplicarEstadoAdmin();
-
-      let remoto = null;
-      try {
-        const r = await fetch(`./personas/${encodeURIComponent(personaId)}.json`, { cache: 'no-store' });
-        if (r.ok) remoto = await r.json();
-      } catch {}
-
-      let local = null;
-      try {
-        const raw = localStorage.getItem(keyPersona(personaId));
-        if (raw) local = JSON.parse(raw);
-      } catch {}
-
-      let combinado = fusionarDatos(BASE, remoto);
-      if (esAdmin && local) combinado = fusionarDatos(combinado, local);
-      data = combinado;
-
-      audioTemporal = '';
-      nombreAudioTemporal = '';
-      if (esAdmin && !data.musica) {
-        const guardadoDB = await leerAudioDB(personaId);
-        if (guardadoDB?.base64) {
-          audioTemporal = guardadoDB.base64;
-          nombreAudioTemporal = guardadoDB.nombre || 'Audio local';
-        }
-      }
-
-      render();
-      actualizarContador();
-    }
-
-    function renderGaleria(fotos) {
-      const lista = fotos || [];
-      document.getElementById('galeriaGrid').innerHTML = lista.length
-        ? lista.map(url => `
-            <button type="button" onclick="verFoto('${url}')" class="aspect-square rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
-              <img src="${url}" alt="Recuerdo" class="w-full h-full object-cover" />
-            </button>
-          `).join('')
-        : `<p class="col-span-full text-xs text-slate-400 text-center py-4">Sin fotos en la galería.</p>`;
-    }
-
-    function configurarReproductor() {
-      const fuente = audioTemporal || data.musica || '';
-      audioEl.pause();
-      discoEl.classList.remove('girando');
-      document.getElementById('btnPlayAudio').textContent = 'Play';
-
-      if (fuente) {
-        audioEl.src = fuente;
-        audioEl.load();
-        document.getElementById('estadoAudio').textContent = 'Listo para reproducir';
-      } else {
-        audioEl.removeAttribute('src');
-        audioEl.load();
-        document.getElementById('estadoAudio').textContent = 'Sin canción cargada';
-      }
-    }
-
-    function render() {
-      document.getElementById('badgeOcasion').textContent = data.ocasion;
-      document.getElementById('tituloHistoria').textContent = data.titulo;
-      document.getElementById('subtituloHistoria').textContent = data.subtitulo;
-      document.getElementById('fotoPortada').src = data.portada || BASE.portada;
-      document.getElementById('fotoDisco').src = data.portada || BASE.portada;
-      document.getElementById('tituloCancion').textContent = data.tituloCancion;
-      document.getElementById('textoCarta').textContent = data.carta;
-
-      const tel = String(data.whatsapp || '').replace(/\D/g, '');
-      document.getElementById('enlaceWA').href = tel ? `https://wa.me/${tel}?text=${encodeURIComponent('Hola, vi la cápsula QR de ' + data.titulo)}` : '#';
-
-      const hitos = data.hitos || [];
-      document.getElementById('contadorHitos').textContent = `${hitos.length} momentos`;
-      document.getElementById('listaHitos').innerHTML = hitos.length
-        ? hitos.map((h, i) => `
-            <div class="relative bg-slate-950/75 border border-slate-800 rounded-2xl p-3.5">
-              <span class="absolute -left-[27px] top-4 h-3.5 w-3.5 rounded-full bg-amber-400 border-4 border-slate-950"></span>
-              <p class="text-[11px] font-bold text-amber-400">#${i + 1} · ${h.fecha || ''}</p>
-              <p class="text-sm font-semibold text-white">${h.titulo || ''}</p>
-              <p class="text-xs text-slate-400 mt-1">${h.nota || ''}</p>
-            </div>
-          `).join('')
-        : `<p class="text-xs text-slate-400 py-2">Sin momentos registrados.</p>`;
-
-      renderGaleria(data.fotos);
-
-      const url = linkPublico(personaId);
-      document.getElementById('urlActualTexto').textContent = url;
-      document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
-
-      configurarReproductor();
-    }
-
-    function usarRespaldoAudio() {
-      if (!esAdmin) return;
-      audioTemporal = '';
-      nombreAudioTemporal = '';
-      edMusica.value = AUDIO_RESPALDO;
-      document.getElementById('nombreAudioSubido').textContent = 'Usando MP3 de prueba';
-      data.musica = AUDIO_RESPALDO;
-      configurarReproductor();
-    }
-
-    function vaciarGaleria() {
-      if (!esAdmin) return;
-      edFotos.value = '';
-      data.fotos = [];
-      document.getElementById('estadoGaleriaArchivos').textContent = 'Galería vacía';
-      renderGaleria([]);
-    }
-
-    function vaciarHitos() {
-      if (!esAdmin) return;
-      edHitos.value = '';
-      data.hitos = [];
-      document.getElementById('contadorHitos').textContent = '0 momentos';
-      document.getElementById('listaHitos').innerHTML = `<p class="text-xs text-slate-400 py-2">Sin momentos registrados.</p>`;
-    }
-
-    function comprimirImagenArchivo(file, maxW = 800, calidad = 0.78) {
+    function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxW / img.width);
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.max(1, Math.round(img.width * scale));
-            canvas.height = Math.max(1, Math.round(img.height * scale));
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', calidad));
-          };
-          img.onerror = reject;
-          img.src = String(reader.result || '');
+          const result = String(reader.result || "");
+          const base64 = result.split(",")[1];
+          if (!base64) {
+            reject(new Error("No se pudo convertir el archivo a base64."));
+            return;
+          }
+          resolve(base64);
         };
-        reader.onerror = reject;
+        reader.onerror = () => reject(reader.error || new Error("Error leyendo archivo."));
         reader.readAsDataURL(file);
       });
     }
 
-    async function cargarPortadaArchivo(e) {
-      if (!esAdmin) return;
-      const file = e.target.files?.[0];
-      if (!file) return;
-      document.getElementById('nombreFotoPortada').textContent = file.name;
-      const comprimida = await comprimirImagenArchivo(file, 800, 0.82);
-      edPortada.value = comprimida;
-      data.portada = comprimida;
-      document.getElementById('fotoPortada').src = comprimida;
-      document.getElementById('fotoDisco').src = comprimida;
-      e.target.value = '';
+    function limpiarNombreArchivo(name) {
+      return name
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9._-]/g, "_");
     }
 
-    async function cargarGaleriaArchivos(e) {
-      if (!esAdmin) return;
-      const archivos = Array.from(e.target.files || []);
-      if (!archivos.length) return;
-      const estado = document.getElementById('estadoGaleriaArchivos');
-      estado.textContent = `Procesando ${archivos.length}...`;
+    async function subirArchivoGitHub({ path, contentBase64, message, token }) {
+      const encodedPath = path
+        .split("/")
+        .map(encodeURIComponent)
+        .join("/");
 
-      const nuevas = [];
-      for (const archivo of archivos) {
-        try { nuevas.push(await comprimirImagenArchivo(archivo, 720, 0.72)); } catch {}
-      }
-      const actuales = edFotos.value.split('\n').map(s => s.trim()).filter(Boolean);
-      const combinadas = [...actuales, ...nuevas];
-      edFotos.value = combinadas.join('\n');
-      data.fotos = combinadas;
-      estado.textContent = `+${nuevas.length} agregadas`;
-      renderGaleria(combinadas);
-      e.target.value = '';
-    }
-
-    function cargarAudioLocal(e) {
-      if (!esAdmin) return;
-      const file = e.target.files?.[0];
-      if (!file) return;
-      nombreAudioTemporal = file.name;
-      document.getElementById('nombreAudioSubido').textContent = `${file.name} (borrador local)`;
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        audioTemporal = String(reader.result || '');
-        edMusica.value = '';
-        if (!edTituloCancion.value.trim()) {
-          edTituloCancion.value = file.name.replace(/\.[^.]+$/, '');
-        }
-        data.tituloCancion = edTituloCancion.value.trim();
-        configurarReproductor();
+      const url = `https://api.github.com/repos/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/contents/${encodedPath}`;
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json"
       };
-      reader.readAsDataURL(file);
-      e.target.value = '';
+
+      let sha;
+      const check = await fetch(`${url}?ref=${encodeURIComponent(GITHUB_CONFIG.branch)}`, {
+        headers,
+        cache: "no-store"
+      });
+
+      if (check.ok) {
+        const existing = await check.json();
+        sha = existing.sha;
+      }
+
+      const res = await fetch(url, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({
+          message,
+          content: contentBase64,
+          branch: GITHUB_CONFIG.branch,
+          ...(sha ? { sha } : {})
+        })
+      });
+
+      if (!res.ok) {
+        const detalle = await res.text();
+        throw new Error(`Falló ${path} (${res.status}): ${detalle}`);
+      }
+
+      return res.json();
     }
 
-    function toggleAudio() {
-      if (!audioEl.src) return;
-      if (audioEl.paused) {
-        audioEl.play().then(() => {
-          discoEl.classList.add('girando');
-          document.getElementById('btnPlayAudio').textContent = 'Pausa';
-          document.getElementById('estadoAudio').textContent = 'Reproduciendo...';
-        }).catch(() => {
-          document.getElementById('estadoAudio').textContent = 'No se pudo reproducir el archivo';
+    async function publicarCapsula() {
+      const token = elToken.value.trim();
+      const id = elId.value.trim().replace(/[^a-zA-Z0-9_-]/g, "");
+      const audioFile = elAudio.files && elAudio.files[0] ? elAudio.files[0] : null;
+
+      if (!token) {
+        setEstado("Falta el token de GitHub.");
+        return;
+      }
+      if (!id) {
+        setEstado("Escribe un ID válido (ejemplo: persona-1).");
+        return;
+      }
+
+      let dataObj;
+      try {
+        dataObj = JSON.parse(elJson.value);
+      } catch (err) {
+        setEstado(`JSON inválido: ${err.message}`);
+        return;
+      }
+
+      btnPublicar.disabled = true;
+
+      try {
+        let rutaMusica = typeof dataObj.musica === "string" ? dataObj.musica : "";
+
+        if (audioFile) {
+          const nombreLimpio = limpiarNombreArchivo(audioFile.name) || "cancion.mp3";
+          setEstado(`Subiendo audio ${nombreLimpio}...`);
+          const audioBase64 = await fileToBase64(audioFile);
+          await subirArchivoGitHub({
+            path: nombreLimpio,
+            contentBase64: audioBase64,
+            message: `Subir audio ${nombreLimpio}`,
+            token
+          });
+          rutaMusica = `./${nombreLimpio}`;
+        }
+
+        const payload = { ...dataObj, musica: rutaMusica };
+        const jsonTexto = JSON.stringify(payload, null, 2);
+        elJson.value = jsonTexto;
+
+        const rutaJson = `personas/${id}.json`;
+        setEstado(`Guardando ${rutaJson}...`);
+        await subirArchivoGitHub({
+          path: rutaJson,
+          contentBase64: utf8ToBase64(jsonTexto),
+          message: `Actualizar ${rutaJson}`,
+          token
         });
-      } else {
-        audioEl.pause();
-        discoEl.classList.remove('girando');
-        document.getElementById('btnPlayAudio').textContent = 'Play';
-        document.getElementById('estadoAudio').textContent = 'Pausado';
+
+        const urlFinal = `https://${GITHUB_CONFIG.owner}.github.io/${GITHUB_CONFIG.repo}/?id=${encodeURIComponent(id)}`;
+        setEstado(
+          `Publicado con éxito.\nArchivo: ${rutaJson}\nMúsica: ${rutaMusica || "(vacía)"}\nEspera 1-2 min y abre:\n${urlFinal}`
+        );
+      } catch (err) {
+        setEstado(`Error:\n${err.message}`);
+      } finally {
+        btnPublicar.disabled = false;
       }
     }
 
-    function buscarAudio(v) {
-      if (audioEl.duration) audioEl.currentTime = (Number(v) / 100) * audioEl.duration;
-    }
-
-    audioEl.addEventListener('timeupdate', () => {
-      if (!audioEl.duration) return;
-      document.getElementById('barraAudio').value = (audioEl.currentTime / audioEl.duration) * 100;
-      const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-      document.getElementById('tiempoActual').textContent = fmt(audioEl.currentTime);
-      document.getElementById('tiempoTotal').textContent = fmt(audioEl.duration);
-    });
-
-    function actualizarContador() {
-      const diff = Math.max(0, Date.now() - new Date(data.fechaBase).getTime());
-      document.getElementById('cntDias').textContent = Math.floor(diff / 86400000);
-      document.getElementById('cntHoras').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
-      document.getElementById('cntMin').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-      document.getElementById('cntSeg').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-    }
-
-    function toggleSobre() { document.getElementById('sobreBox').classList.toggle('sobre-abierto'); }
-    function verFoto(u) { document.getElementById('modalFotoImg').src = u; document.getElementById('modalFoto').classList.remove('hidden'); }
-    function cerrarFoto() { document.getElementById('modalFoto').classList.add('hidden'); }
-    function copiarEnlace() { navigator.clipboard?.writeText(linkPublico(personaId)); alert('Enlace copiado.'); }
-
-    function toggleEditor(abrir) {
-      if (!esAdmin) return;
-      if (abrir) {
-        edId.value = personaId;
-        edOcasion.value = data.ocasion;
-        edTitulo.value = data.titulo;
-        edSubtitulo.value = data.subtitulo;
-        edFecha.value = data.fechaBase;
-        edPortada.value = data.portada;
-        edTituloCancion.value = data.tituloCancion;
-        edMusica.value = audioTemporal ? '' : data.musica;
-        edWA.value = data.whatsapp;
-        edCarta.value = data.carta;
-        edFotos.value = (data.fotos || []).join('\n');
-        edHitos.value = (data.hitos || []).map(h => `${h.fecha} | ${h.titulo} | ${h.nota}`).join('\n');
-        document.getElementById('nombreAudioSubido').textContent = audioTemporal
-          ? `${nombreAudioTemporal} (borrador local)`
-          : 'Sin archivo local seleccionado';
-      }
-      panelEditor.classList.toggle('hidden', !abrir);
-    }
-
-    async function guardarPersona() {
-      if (!esAdmin) return;
-      const nuevoId = sanitizarId(edId.value || personaId);
-      const musicaInput = edMusica.value.trim();
-      const musicaFinal = musicaInput || '';
-      if (musicaInput) {
-        audioTemporal = '';
-        nombreAudioTemporal = '';
-      }
-
-      data = {
-        ocasion: edOcasion.value.trim(),
-        titulo: edTitulo.value.trim(),
-        subtitulo: edSubtitulo.value.trim(),
-        fechaBase: edFecha.value,
-        portada: edPortada.value.trim(),
-        tituloCancion: edTituloCancion.value.trim(),
-        musica: musicaFinal,
-        whatsapp: edWA.value.trim(),
-        carta: edCarta.value,
-        fotos: edFotos.value.split('\n').map(s => s.trim()).filter(Boolean),
-        hitos: edHitos.value.split('\n').map(l => {
-          const [fecha = '', titulo = '', nota = ''] = l.split('|').map(x => x.trim());
-          return { fecha, titulo, nota };
-        }).filter(h => h.titulo || h.nota)
-      };
-
-      let guardadoLocalOK = true;
-      try {
-        localStorage.setItem(keyPersona(nuevoId), JSON.stringify(data));
-      } catch {
-        guardadoLocalOK = false;
-      }
-
-      try {
-        if (audioTemporal) {
-          await guardarAudioDB(nuevoId, audioTemporal, nombreAudioTemporal || 'cancion.mp3');
-        } else if (musicaInput) {
-          await borrarAudioDB(nuevoId);
-        }
-      } catch {}
-
-      if (!guardadoLocalOK) {
-        alert('Las fotos pesan mucho para localStorage; el audio quedó en este teléfono, pero Descarga el JSON y sube fotos/MP3 a GitHub para entregar.');
-      }
-
-      const u = new URL(window.location.href);
-      u.searchParams.set('id', nuevoId);
-      history.replaceState(null, '', u.toString());
-      personaId = nuevoId;
-      aplicarEstadoAdmin();
-      render();
-      toggleEditor(false);
-    }
-
-    function exportarJSON() {
-      if (!esAdmin) return;
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${personaId}.json`;
-      a.click();
-    }
-
-    function importarJSON(e) {
-      if (!esAdmin) return;
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        audioTemporal = '';
-        nombreAudioTemporal = '';
-        data = fusionarDatos(BASE, JSON.parse(r.result));
-        try { localStorage.setItem(keyPersona(personaId), JSON.stringify(data)); } catch {}
-        render();
-        toggleEditor(false);
-      };
-      r.readAsText(f);
-    }
-
-    cargarPersona(personaId);
-    setInterval(actualizarContador, 1000);
+    btnPublicar.addEventListener("click", publicarCapsula);
   </script>
 </body>
 </html>
