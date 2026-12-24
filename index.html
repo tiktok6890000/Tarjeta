@@ -3,15 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cápsula Digital</title>
+  <title>David & Paola — Cápsula</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
+      --bg: #0b1324;
+      --panel: #131e33;
+      --card: #18263f;
+      --gold: #f5b82e;
+      --gold-soft: rgba(245, 184, 46, 0.16);
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #f43f5e;
-      --border: #334155;
+      --muted: #9fb0c8;
+      --wa: #16a34a;
+      --border: rgba(148, 163, 184, 0.2);
     }
     * { box-sizing: border-box; }
     body {
@@ -19,215 +22,374 @@
       font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 18px;
     }
-    .wrap { max-width: 640px; margin: 0 auto; display: grid; gap: 16px; }
-    .card {
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(11, 19, 36, 0.94);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+    }
+    .tag::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+    .actions { display: flex; gap: 8px; }
+    button, a.btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-ghost {
+      background: #23334f;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-gold {
+      background: var(--gold);
+      color: #0b1324;
+    }
+    .btn-wa {
+      background: var(--wa);
+      color: #fff;
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 0.95rem;
+    }
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 18px 14px 40px;
+      display: grid;
+      gap: 16px;
+    }
+    .hero {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 20px;
+      text-align: center;
+      display: grid;
+      gap: 14px;
+    }
+    .avatar {
+      width: 132px;
+      height: 132px;
+      margin: 0 auto;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--gold);
+      background: #0f172a;
+    }
+    h1 { margin: 0; font-size: 1.85rem; }
+    .sub { margin: 0; color: var(--muted); line-height: 1.5; font-size: 0.98rem; }
+    .counter {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .cbox {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 6px;
+    }
+    .cnum { display: block; font-size: 1.45rem; font-weight: 800; color: var(--gold); }
+    .clbl { font-size: 0.76rem; color: var(--muted); margin-top: 2px; display: block; }
+    .player-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      overflow: hidden;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+      text-align: left;
     }
-    .portada { width: 100%; max-height: 360px; object-fit: cover; display: block; background: #0b1120; }
-    .body { padding: 18px; display: grid; gap: 12px; }
-    h1 { margin: 0; font-size: 1.5rem; }
-    p { margin: 0; color: var(--muted); line-height: 1.5; white-space: pre-line; }
-    .contador { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
-    .box { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; }
-    .num { font-size: 1.25rem; font-weight: 700; display: block; }
-    .lbl { font-size: 0.72rem; color: var(--muted); }
-    .player {
-      display: flex; align-items: center; gap: 12px;
-      background: #0f172a; border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+    .player-top { display: flex; align-items: center; gap: 12px; }
+    .vinyl {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      background: #0b1324 center/cover no-repeat;
+      position: relative;
+      flex: 0 0 auto;
     }
-    .vinilo {
-      width: 44px; height: 44px; border-radius: 50%; flex: 0 0 auto;
-      background: radial-gradient(circle at center, var(--accent) 0 18%, #111827 20% 100%);
+    .vinyl::after {
+      content: "";
+      position: absolute;
+      inset: 21px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2px solid var(--gold);
     }
-    .vinilo.girando { animation: girar 3s linear infinite; }
-    @keyframes girar { to { transform: rotate(360deg); } }
-    button {
-      background: var(--accent); color: #fff; border: 0; border-radius: 10px;
-      padding: 10px 14px; font-weight: 700; cursor: pointer;
+    .vinyl.spin { animation: spin 4s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .meta { flex: 1; min-width: 0; }
+    .kicker { font-size: 0.72rem; font-weight: 800; color: var(--gold); letter-spacing: 0.05em; }
+    .song { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status { font-size: 0.82rem; color: var(--muted); }
+    input[type="range"] { width: 100%; accent-color: var(--gold); margin: 0; }
+    .times { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); }
+    .local-note { font-size: 0.82rem; color: #cbd5e1; line-height: 1.4; }
+    .yt-link { color: var(--gold); font-size: 0.9rem; font-weight: 600; text-decoration: underline; }
+    .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .gallery img { width: 100%; height: 170px; object-fit: cover; border-radius: 14px; border: 1px solid var(--border); }
+    dialog {
+      width: min(520px, 94vw);
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
     }
-    .galeria { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-    .galeria img { width: 100%; height: 160px; object-fit: cover; border-radius: 12px; background: #0b1120; }
-    .hitos { display: grid; gap: 8px; }
-    .hito { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-    .hito strong { display: block; margin-bottom: 4px; }
-    .estado { padding: 18px; text-align: center; color: var(--muted); }
-    .aviso { font-size: 0.85rem; color: #fbbf24; background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.35); padding: 10px 12px; border-radius: 12px; }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+    dialog textarea {
+      width: 100%;
+      min-height: 220px;
+      background: #0b1324;
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 0.82rem;
+    }
   </style>
 </head>
 <body>
-  <main class="wrap" id="app">
-    <div class="card estado">Cargando cápsula...</div>
+  <header class="topbar">
+    <span class="tag" id="tagTipo">ANIVERSARIO</span>
+    <div class="actions">
+      <button type="button" class="btn-ghost" id="btnCopiar">Copiar link</button>
+      <button type="button" class="btn-gold" id="btnEditar">Editar</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <img id="avatar" class="avatar" alt="Portada" />
+      <h1 id="titulo">David & Paola</h1>
+      <p class="sub" id="subtitulo">Una cápsula con nuestros mejores momentos, fechas y recuerdos.</p>
+
+      <div class="counter">
+        <div class="cbox"><span class="cnum" id="dias">0</span><span class="clbl">Días</span></div>
+        <div class="cbox"><span class="cnum" id="horas">00</span><span class="clbl">Horas</span></div>
+        <div class="cbox"><span class="cnum" id="mins">00</span><span class="clbl">Min</span></div>
+        <div class="cbox"><span class="cnum" id="segs">00</span><span class="clbl">Seg</span></div>
+      </div>
+
+      <div class="player-card">
+        <div class="player-top">
+          <div class="vinyl" id="vinyl"></div>
+          <div class="meta">
+            <div class="kicker">CANCIÓN DE LA CÁPSULA</div>
+            <div class="song" id="songTitle">Nuestra canción especial</div>
+            <div class="status" id="songStatus">Listo</div>
+          </div>
+          <button type="button" class="btn-gold" id="btnPlay">Play</button>
+        </div>
+        <input type="range" id="seek" min="0" max="100" value="0" step="0.1" />
+        <div class="times">
+          <span id="curTime">0:00</span>
+          <span id="durTime">0:00</span>
+        </div>
+        <div class="local-note" id="localNote"></div>
+        <a id="ytLink" class="yt-link" target="_blank" rel="noopener" hidden>Ver video en YouTube</a>
+        <audio id="audio" preload="metadata"></audio>
+      </div>
+
+      <a id="btnWa" class="btn btn-wa" target="_blank" rel="noopener">Enviar dedicatoria WA</a>
+    </section>
+
+    <section class="gallery" id="gallery"></section>
   </main>
 
+  <dialog id="dlgEditor">
+    <h3 style="margin-top:0;">JSON local (vista previa)</h3>
+    <textarea id="jsonEditor"></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+      <button type="button" class="btn-ghost" id="btnCerrar">Cerrar</button>
+      <button type="button" class="btn-gold" id="btnAplicar">Aplicar aquí</button>
+    </div>
+  </dialog>
+
   <script>
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(location.search);
     const id = (params.get("id") || "persona-1").replace(/[^a-zA-Z0-9_-]/g, "");
-    const app = document.getElementById("app");
-    let timerInterval = null;
+    const cacheKey = `tarjeta_cache_${id}`;
 
-    function esc(v) {
-      return String(v ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+    const defaultData = {
+      tipo: "ANIVERSARIO",
+      titulo: "David & Paola",
+      subtitulo: "Una cápsula con nuestros mejores momentos, fechas y recuerdos.",
+      fechaBase: "2022-06-15T18:00",
+      portada: "",
+      tituloMusica: "Nuestra canción especial",
+      archivoLocal: "AMARTE POR MIL AÑOS MAS 🫠.mp3",
+      musica: "./cancion.mp3",
+      youtubeUrl: "",
+      whatsappTexto: "¡Feliz aniversario! Aquí está nuestra cápsula: ",
+      fotos: []
+    };
 
-    function iniciarContador(fechaBase) {
-      if (timerInterval) clearInterval(timerInterval);
-      const inicio = new Date(fechaBase).getTime();
-      if (Number.isNaN(inicio)) return;
-      const tick = () => {
-        const diff = Math.max(0, Date.now() - inicio);
-        const dias = Math.floor(diff / 86400000);
-        const horas = Math.floor((diff % 86400000) / 3600000);
-        const min = Math.floor((diff % 3600000) / 60000);
-        const seg = Math.floor((diff % 60000) / 1000);
-        const dEl = document.getElementById("c-dias");
-        const hEl = document.getElementById("c-horas");
-        const mEl = document.getElementById("c-min");
-        const sEl = document.getElementById("c-seg");
-        if (dEl) dEl.textContent = dias;
-        if (hEl) hEl.textContent = String(horas).padStart(2, "0");
-        if (mEl) mEl.textContent = String(min).padStart(2, "0");
-        if (sEl) sEl.textContent = String(seg).padStart(2, "0");
-      };
-      tick();
-      timerInterval = setInterval(tick, 1000);
-    }
+    const fmt = (s) => {
+      if (!Number.isFinite(s) || s < 0) return "0:00";
+      const m = Math.floor(s / 60);
+      const r = Math.floor(s % 60);
+      return `${m}:${String(r).padStart(2, "0")}`;
+    };
 
-    function render(data, aviso = "") {
-      const titulo = data.titulo || data.nombre || "Nuestra historia";
-      const mensaje = data.mensaje || data.dedicatoria || "";
-      const portada = data.portada || "";
-      const musica = data.musica || "";
-      const fotos = Array.isArray(data.fotos) ? data.fotos : [];
-      const hitos = Array.isArray(data.hitos) ? data.hitos : [];
-      document.title = titulo;
+    function applyData(data) {
+      const d = { ...defaultData, ...(data || {}) };
+      document.title = `${d.titulo} — Cápsula`;
+      document.getElementById("tagTipo").textContent = d.tipo || "ANIVERSARIO";
+      document.getElementById("titulo").textContent = d.titulo;
+      document.getElementById("subtitulo").textContent = d.subtitulo;
 
-      app.innerHTML = `
-        ${aviso ? `<div class="aviso">${esc(aviso)}</div>` : ""}
-        <article class="card">
-          ${portada ? `<img class="portada" src="${esc(portada)}" alt="${esc(titulo)}" />` : ""}
-          <div class="body">
-            <h1>${esc(titulo)}</h1>
-            ${mensaje ? `<p>${esc(mensaje)}</p>` : ""}
-            ${data.fechaBase ? `
-              <div class="contador">
-                <div class="box"><span class="num" id="c-dias">0</span><span class="lbl">Días</span></div>
-                <div class="box"><span class="num" id="c-horas">00</span><span class="lbl">Horas</span></div>
-                <div class="box"><span class="num" id="c-min">00</span><span class="lbl">Min</span></div>
-                <div class="box"><span class="num" id="c-seg">00</span><span class="lbl">Seg</span></div>
-              </div>
-            ` : ""}
-            ${musica ? `
-              <div class="player">
-                <div class="vinilo" id="vinilo"></div>
-                <div style="flex:1;min-width:0;">
-                  <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                    ${esc(data.tituloMusica || "Canción especial")}
-                  </div>
-                  <div id="audioEstado" style="font-size:0.8rem;color:var(--muted);">Listo para reproducir</div>
-                </div>
-                <button type="button" id="btnPlay">Play</button>
-                <audio id="audioEl" preload="metadata" src="${esc(musica)}"></audio>
-              </div>
-            ` : ""}
-          </div>
-        </article>
-        ${fotos.length ? `
-          <section class="card body">
-            <strong>Galería</strong>
-            <div class="galeria">
-              ${fotos.map((item, i) => {
-                const src = typeof item === "string" ? item : (item && (item.src || item.url)) || "";
-                return src ? `<img src="${esc(src)}" alt="Foto ${i + 1}" loading="lazy" />` : "";
-              }).join("")}
-            </div>
-          </section>
-        ` : ""}
-        ${hitos.length ? `
-          <section class="card body">
-            <strong>Momentos</strong>
-            <div class="hitos">
-              ${hitos.map((h) => {
-                if (typeof h === "string") return `<div class="hito">${esc(h)}</div>`;
-                return `<div class="hito"><strong>${esc(h.titulo || h.fecha || "Momento")}</strong><p>${esc(h.texto || h.descripcion || "")}</p></div>`;
-              }).join("")}
-            </div>
-          </section>
-        ` : ""}
-      `;
-
-      if (data.fechaBase) iniciarContador(data.fechaBase);
-
-      const audio = document.getElementById("audioEl");
-      const btnPlay = document.getElementById("btnPlay");
-      const vinilo = document.getElementById("vinilo");
-      const audioEstado = document.getElementById("audioEstado");
-
-      if (audio && btnPlay) {
-        btnPlay.addEventListener("click", async () => {
-          try {
-            if (audio.paused) {
-              await audio.play();
-              btnPlay.textContent = "Pausa";
-              vinilo.classList.add("girando");
-              audioEstado.textContent = "Reproduciendo";
-            } else {
-              audio.pause();
-              btnPlay.textContent = "Play";
-              vinilo.classList.remove("girando");
-              audioEstado.textContent = "En pausa";
-            }
-          } catch (e) {
-            audioEstado.textContent = "No se pudo reproducir el audio";
-          }
-        });
-        audio.addEventListener("ended", () => {
-          btnPlay.textContent = "Play";
-          vinilo.classList.remove("girando");
-          audioEstado.textContent = "Finalizado";
-        });
+      const avatar = document.getElementById("avatar");
+      const vinyl = document.getElementById("vinyl");
+      if (d.portada) {
+        avatar.src = d.portada;
+        vinyl.style.backgroundImage = `url("${d.portada.replace(/"/g, "")}")`;
       }
+
+      document.getElementById("songTitle").textContent = d.tituloMusica || "Nuestra canción especial";
+      const note = document.getElementById("localNote");
+      note.textContent = d.archivoLocal
+        ? `Guardado en este teléfono: ${d.archivoLocal} (súbelo al repo para entrega)`
+        : "";
+
+      const yt = document.getElementById("ytLink");
+      if (d.youtubeUrl) {
+        yt.href = d.youtubeUrl;
+        yt.hidden = false;
+      } else {
+        yt.hidden = true;
+      }
+
+      const shareUrl = location.href;
+      document.getElementById("btnWa").href =
+        `https://wa.me/?text=${encodeURIComponent((d.whatsappTexto || "") + shareUrl)}`;
+
+      const audio = document.getElementById("audio");
+      if (d.musica && audio.src !== d.musica) {
+        audio.src = d.musica;
+      }
+
+      const gal = document.getElementById("gallery");
+      gal.innerHTML = (Array.isArray(d.fotos) ? d.fotos : [])
+        .map((src, i) => `<img src="${src}" alt="Foto ${i + 1}" loading="lazy" />`)
+        .join("");
+
+      const start = new Date(d.fechaBase).getTime();
+      if (!Number.isNaN(start)) {
+        const updateCounter = () => {
+          const diff = Math.max(0, Date.now() - start);
+          document.getElementById("dias").textContent = Math.floor(diff / 86400000);
+          document.getElementById("horas").textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
+          document.getElementById("mins").textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+          document.getElementById("segs").textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+        };
+        updateCounter();
+        clearInterval(window.__counterTimer);
+        window.__counterTimer = setInterval(updateCounter, 1000);
+      }
+
+      document.getElementById("jsonEditor").value = JSON.stringify(d, null, 2);
     }
 
-    async function cargar() {
-      const ruta = `./personas/${encodeURIComponent(id)}.json`;
+    const audio = document.getElementById("audio");
+    const btnPlay = document.getElementById("btnPlay");
+    const seek = document.getElementById("seek");
+    const vinyl = document.getElementById("vinyl");
+    const status = document.getElementById("songStatus");
+
+    btnPlay.addEventListener("click", async () => {
       try {
-        const res = await fetch(`${ruta}?v=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        localStorage.setItem(`capsula_cache_${id}`, JSON.stringify(data));
-        render(data);
-      } catch (err) {
-        const cached = localStorage.getItem(`capsula_cache_${id}`);
-        if (cached) {
-          try {
-            render(JSON.parse(cached), `Sin archivo en ${ruta} (${err.message}). Mostrando copia local.`);
-            return;
-          } catch (_) {}
+        if (audio.paused) {
+          await audio.play();
+          btnPlay.textContent = "Pausa";
+          vinyl.classList.add("spin");
+          status.textContent = "Reproduciendo...";
+        } else {
+          audio.pause();
+          btnPlay.textContent = "Play";
+          vinyl.classList.remove("spin");
+          status.textContent = "En pausa";
         }
-        render(
-          {
-            titulo: "Cápsula pendiente",
-            mensaje: `No se encontró ${ruta} en el repositorio.`,
-            fechaBase: "2022-06-15T18:00",
-            musica: "./cancion.mp3",
-            fotos: [],
-            hitos: []
-          },
-          `Error ${err.message}: sube o restaura personas/${id}.json en GitHub.`
-        );
+      } catch {
+        status.textContent = "Audio no disponible en el repo aún";
       }
-    }
+    });
 
-    cargar();
+    audio.addEventListener("timeupdate", () => {
+      document.getElementById("curTime").textContent = fmt(audio.currentTime);
+      document.getElementById("durTime").textContent = fmt(audio.duration);
+      if (audio.duration) seek.value = (audio.currentTime / audio.duration) * 100;
+    });
+
+    seek.addEventListener("input", () => {
+      if (audio.duration) audio.currentTime = (seek.value / 100) * audio.duration;
+    });
+
+    document.getElementById("btnCopiar").addEventListener("click", async () => {
+      await navigator.clipboard?.writeText(location.href).catch(() => {});
+      alert("Link copiado");
+    });
+
+    const dlg = document.getElementById("dlgEditor");
+    document.getElementById("btnEditar").addEventListener("click", () => dlg.showModal());
+    document.getElementById("btnCerrar").addEventListener("click", () => dlg.close());
+    document.getElementById("btnAplicar").addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse(document.getElementById("jsonEditor").value);
+        localStorage.setItem(cacheKey, JSON.stringify(parsed));
+        applyData(parsed);
+        dlg.close();
+      } catch (e) {
+        alert("JSON inválido: " + e.message);
+      }
+    });
+
+    (async () => {
+      try {
+        const res = await fetch(`./personas/${encodeURIComponent(id)}.json?v=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(res.status);
+        const data = await res.json();
+        localStorage.setItem(cacheKey, JSON.stringify(data));
+        applyData(data);
+      } catch {
+        const cached = localStorage.getItem(cacheKey);
+        applyData(cached ? JSON.parse(cached) : defaultData);
+      }
+    })();
   </script>
 </body>
 </html>
