@@ -207,7 +207,7 @@
       <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 space-y-3">
         <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Datos generales</p>
         <div>
-          <label class="block text-slate-400 mb-1">ID de la persona (ej. maria-lopez)</label>
+          <label class="block text-slate-400 mb-1">ID de la persona (ej. persona-1)</label>
           <input id="edId" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
         </div>
         <div class="grid grid-cols-2 gap-2">
@@ -255,12 +255,12 @@
           <input id="edTituloCancion" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
         </div>
         <div>
-          <label class="block text-slate-400 mb-1">Ruta MP3 en repo</label>
-          <input id="edMusica" type="text" placeholder="./audio/cancion.mp3" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <label class="block text-slate-400 mb-1">Ruta MP3 en repo (ej. ./cancion.mp3)</label>
+          <input id="edMusica" type="text" placeholder="./cancion.mp3" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
         </div>
         <div class="flex flex-wrap items-center gap-2 pt-1">
           <label class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold cursor-pointer">
-            Subir canción
+            Subir canción (local)
             <input type="file" accept="audio/*" class="hidden" onchange="cargarAudioLocal(event)" />
           </label>
           <button type="button" onclick="usarRespaldoAudio()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
@@ -277,7 +277,7 @@
           <textarea id="edCarta" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></textarea>
         </div>
         <div>
-          <label class="block text-slate-400 mb-1">Galería (1 URL o ruta por línea)</label>
+          <label class="block text-slate-400 mb-1">Galería (1 URL, ruta o base64 por línea)</label>
           <textarea id="edFotos" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></textarea>
           <div class="mt-2 flex flex-wrap items-center gap-2">
             <label class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer font-semibold">
@@ -299,8 +299,23 @@
         </div>
       </div>
 
+      <div class="bg-slate-950/70 border border-amber-500/25 rounded-2xl p-3.5 space-y-2.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Publicar en GitHub (entrega al cliente)</p>
+        <div class="flex gap-2">
+          <input id="ghToken" type="password" placeholder="Token GitHub (Fine-grained, solo Tarjeta)" autocomplete="off"
+            class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <button type="button" onclick="borrarTokenGitHub()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+            Borrar
+          </button>
+        </div>
+        <button type="button" onclick="publicarEnGitHub()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-xl">
+          Subir personas/&lt;id&gt;.json a GitHub
+        </button>
+        <p id="estadoGitHub" class="text-[11px] text-slate-400 whitespace-pre-wrap">El token se guarda solo en este navegador.</p>
+      </div>
+
       <div class="grid grid-cols-2 gap-2 pt-1 pb-4">
-        <button type="button" onclick="guardarPersona()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3 rounded-xl">Guardar</button>
+        <button type="button" onclick="guardarPersona()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3 rounded-xl">Guardar local</button>
         <button type="button" onclick="exportarJSON()" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold py-3 rounded-xl border border-slate-700">Descargar JSON</button>
         <label class="col-span-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-2.5 rounded-xl border border-slate-700 text-center cursor-pointer">
           Importar JSON de persona
@@ -315,10 +330,12 @@
     const AUDIO_RESPALDO = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
     const DB_NAME = 'capsula_qr_db';
     const DB_STORE = 'audios';
+    const GH_CONFIG = { owner: 'tiktok6890000', repo: 'Tarjeta', branch: 'main' };
+    const GH_TOKEN_KEY = 'capsula_gh_token_v1';
 
     const params = new URLSearchParams(window.location.search);
     let esAdmin = params.get('modo') === 'admin' || sessionStorage.getItem('capsula_admin_ok') === '1';
-    let personaId = sanitizarId(params.get('id') || 'pedido-1');
+    let personaId = sanitizarId(params.get('id') || 'persona-1');
     let toquesAdmin = 0;
     let timerToques = null;
     let audioTemporal = '';
@@ -343,7 +360,7 @@
     const discoEl = document.getElementById('discoVinilo');
 
     function sanitizarId(v) {
-      return String(v || 'pedido-1').toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'pedido-1';
+      return String(v || 'persona-1').toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'persona-1';
     }
     function keyPersona(id) { return `capsula_persona_${id}`; }
     function linkPublico(id = personaId) {
@@ -467,7 +484,7 @@
 
       let remoto = null;
       try {
-        const r = await fetch(`./personas/${encodeURIComponent(personaId)}.json`, { cache: 'no-store' });
+        const r = await fetch(`./personas/${encodeURIComponent(personaId)}.json?v=${Date.now()}`, { cache: 'no-store' });
         if (r.ok) remoto = await r.json();
       } catch {}
 
@@ -495,15 +512,24 @@
       actualizarContador();
     }
 
+    function escAttr(v) {
+      return String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;');
+    }
+
     function renderGaleria(fotos) {
       const lista = fotos || [];
       document.getElementById('galeriaGrid').innerHTML = lista.length
-        ? lista.map(url => `
-            <button type="button" onclick="verFoto('${url}')" class="aspect-square rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
-              <img src="${url}" alt="Recuerdo" class="w-full h-full object-cover" />
+        ? lista.map((url, idx) => `
+            <button type="button" data-foto-idx="${idx}" onclick="verFotoPorIndice(${idx})" class="aspect-square rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
+              <img src="${escAttr(url)}" alt="Recuerdo" class="w-full h-full object-cover" />
             </button>
           `).join('')
         : `<p class="col-span-full text-xs text-slate-400 text-center py-4">Sin fotos en la galería.</p>`;
+    }
+
+    function verFotoPorIndice(idx) {
+      const url = (data.fotos || [])[idx];
+      if (url) verFoto(url);
     }
 
     function configurarReproductor() {
@@ -519,7 +545,7 @@
       } else {
         audioEl.removeAttribute('src');
         audioEl.load();
-        document.getElementById('estadoAudio').textContent = 'Sin canción cargada';
+        document.getElementById('estadoAudio').textContent = 'Sin audio en este enlace';
       }
     }
 
@@ -719,11 +745,89 @@
         edCarta.value = data.carta;
         edFotos.value = (data.fotos || []).join('\n');
         edHitos.value = (data.hitos || []).map(h => `${h.fecha} | ${h.titulo} | ${h.nota}`).join('\n');
+        ghToken.value = localStorage.getItem(GH_TOKEN_KEY) || '';
         document.getElementById('nombreAudioSubido').textContent = audioTemporal
           ? `${nombreAudioTemporal} (borrador local)`
           : 'Sin archivo local seleccionado';
       }
       panelEditor.classList.toggle('hidden', !abrir);
+    }
+
+    function borrarTokenGitHub() {
+      localStorage.removeItem(GH_TOKEN_KEY);
+      ghToken.value = '';
+      document.getElementById('estadoGitHub').textContent = 'Token borrado de este navegador.';
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
+    }
+
+    async function publicarEnGitHub() {
+      if (!esAdmin) return;
+      const token = ghToken.value.trim();
+      if (!token) {
+        document.getElementById('estadoGitHub').textContent = 'Pega tu token Fine-grained de GitHub primero.';
+        return;
+      }
+      localStorage.setItem(GH_TOKEN_KEY, token);
+
+      const idDestino = sanitizarId(edId.value || personaId);
+      const payload = {
+        ocasion: edOcasion.value.trim(),
+        titulo: edTitulo.value.trim(),
+        subtitulo: edSubtitulo.value.trim(),
+        fechaBase: edFecha.value || formatoDatetimeLocal(new Date()),
+        portada: edPortada.value.trim(),
+        tituloCancion: edTituloCancion.value.trim(),
+        musica: edMusica.value.trim(),
+        whatsapp: edWA.value.trim(),
+        carta: edCarta.value,
+        fotos: edFotos.value.split('\n').map(s => s.trim()).filter(Boolean),
+        hitos: edHitos.value.split('\n').map(l => {
+          const [fecha = '', titulo = '', nota = ''] = l.split('|').map(x => x.trim());
+          return { fecha, titulo, nota };
+        }).filter(h => h.titulo || h.nota)
+      };
+
+      const ruta = `personas/${idDestino}.json`;
+      const url = `https://api.github.com/repos/${GH_CONFIG.owner}/${GH_CONFIG.repo}/contents/${ruta}`;
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+
+      const estadoEl = document.getElementById('estadoGitHub');
+      estadoEl.textContent = `Subiendo ${ruta}...`;
+
+      try {
+        let sha;
+        const check = await fetch(`${url}?ref=${GH_CONFIG.branch}`, { headers, cache: 'no-store' });
+        if (check.ok) {
+          const existing = await check.json();
+          sha = existing.sha;
+        }
+
+        const res = await fetch(url, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message: `Actualizar ${ruta}`,
+            content: utf8ToBase64(JSON.stringify(payload, null, 2)),
+            branch: GH_CONFIG.branch,
+            ...(sha ? { sha } : {})
+          })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+        estadoEl.textContent = `Listo: ${ruta} publicado. Espera 1-2 min y abre ${linkPublico(idDestino)}`;
+      } catch (err) {
+        estadoEl.textContent = `Error: ${err.message}`;
+      }
     }
 
     async function guardarPersona() {
@@ -797,15 +901,21 @@
       if (!f) return;
       const r = new FileReader();
       r.onload = () => {
-        audioTemporal = '';
-        nombreAudioTemporal = '';
-        data = fusionarDatos(BASE, JSON.parse(r.result));
-        try { localStorage.setItem(keyPersona(personaId), JSON.stringify(data)); } catch {}
-        render();
-        actualizarContador();
-        toggleEditor(false);
+        try {
+          const parsed = JSON.parse(String(r.result || ''));
+          audioTemporal = '';
+          nombreAudioTemporal = '';
+          data = fusionarDatos(BASE, parsed);
+          try { localStorage.setItem(keyPersona(personaId), JSON.stringify(data)); } catch {}
+          render();
+          actualizarContador();
+          toggleEditor(false);
+        } catch (err) {
+          alert('JSON inválido: ' + err.message);
+        }
       };
       r.readAsText(f);
+      e.target.value = '';
     }
 
     cargarPersona(personaId);
