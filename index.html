@@ -140,6 +140,19 @@
           </div>
           <audio id="audioPlayer" preload="metadata"></audio>
         </div>
+
+        <div id="ytBox" class="hidden pt-2 border-t border-slate-800 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] text-amber-300 font-semibold">Audio desde YouTube (modo prueba)</span>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="toggleYtMini()" class="text-[11px] text-slate-300 underline">Mostrar / Ocultar</button>
+              <a id="ytExterno" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] text-amber-300 underline">Abrir</a>
+            </div>
+          </div>
+          <div id="ytFrameWrap" class="hidden rounded-xl overflow-hidden border border-slate-800">
+            <iframe id="ytFrame" class="w-full h-24" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
+        </div>
       </div>
 
       <a id="enlaceWA" href="#" target="_blank" rel="noopener noreferrer" class="inline-block text-xs px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">
@@ -255,8 +268,19 @@
           <input id="edTituloCancion" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
         </div>
         <div>
-          <label class="block text-slate-400 mb-1">Ruta MP3 en repo (ej. ./cancion.mp3)</label>
-          <input id="edMusica" type="text" placeholder="./cancion.mp3" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <label class="block text-slate-400 mb-1">Ruta MP3 en repo (ej. ./audio/cancion.mp3)</label>
+          <input id="edMusica" type="text" placeholder="./audio/cancion.mp3" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <div class="mt-2 space-y-1">
+            <label class="block text-slate-400">O elige una canción ya subida en el repo</label>
+            <select id="selCatalogoAudio" onchange="aplicarCatalogoAudio(this.value)"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Enlace de YouTube (modo prueba)</label>
+          <input id="edYoutube" type="text" placeholder="https://youtu.be/... o watch?v=..."
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
         </div>
         <div class="flex flex-wrap items-center gap-2 pt-1">
           <label class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold cursor-pointer">
@@ -328,6 +352,13 @@
   <script>
     const PIN_ADMIN = '2026';
     const AUDIO_RESPALDO = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
+    const CATALOGO_AUDIOS = [
+      { label: 'Sin audio (solo enlace/texto)', value: '' },
+      { label: 'Romántico (repo)', value: './audio/romantico.mp3' },
+      { label: 'Aniversario (repo)', value: './audio/aniversario.mp3' },
+      { label: 'Cumpleaños (repo)', value: './audio/cumple.mp3' },
+      { label: 'MP3 de prueba (externo)', value: AUDIO_RESPALDO }
+    ];
     const DB_NAME = 'capsula_qr_db';
     const DB_STORE = 'audios';
     const GH_CONFIG = { owner: 'tiktok6890000', repo: 'Tarjeta', branch: 'main' };
@@ -349,6 +380,7 @@
       portada: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80',
       tituloCancion: 'Nuestra canción especial',
       musica: AUDIO_RESPALDO,
+      youtubeUrl: '',
       whatsapp: '50499999999',
       carta: 'Gracias por cada risa, cada viaje y cada día compartido.',
       fotos: [],
@@ -532,6 +564,35 @@
       if (url) verFoto(url);
     }
 
+    function extraerIdYouTube(url = '') {
+      const m = String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : '';
+    }
+
+    function configurarYouTube(url = '') {
+      const box = document.getElementById('ytBox');
+      const frame = document.getElementById('ytFrame');
+      const wrap = document.getElementById('ytFrameWrap');
+      const externo = document.getElementById('ytExterno');
+      const vid = extraerIdYouTube(url);
+
+      if (!vid) {
+        box.classList.add('hidden');
+        wrap.classList.add('hidden');
+        frame.removeAttribute('src');
+        externo.href = '#';
+        return;
+      }
+
+      box.classList.remove('hidden');
+      externo.href = String(url).trim();
+      frame.src = `https://www.youtube-nocookie.com/embed/${vid}?rel=0&playsinline=1`;
+    }
+
+    function toggleYtMini() {
+      document.getElementById('ytFrameWrap').classList.toggle('hidden');
+    }
+
     function configurarReproductor() {
       const fuente = audioTemporal || data.musica || '';
       audioEl.pause();
@@ -545,8 +606,37 @@
       } else {
         audioEl.removeAttribute('src');
         audioEl.load();
-        document.getElementById('estadoAudio').textContent = 'Sin audio en este enlace';
+        document.getElementById('estadoAudio').textContent = data.youtubeUrl
+          ? 'Reproducción de prueba en YouTube'
+          : 'Sin audio en este enlace';
       }
+
+      configurarYouTube(data.youtubeUrl || '');
+    }
+
+    function poblarCatalogoAudio(valorActual = '') {
+      const sel = document.getElementById('selCatalogoAudio');
+      if (!sel) return;
+      const opciones = [...CATALOGO_AUDIOS];
+      if (valorActual && !opciones.some(o => o.value === valorActual)) {
+        opciones.push({ label: `Actual (${valorActual})`, value: valorActual });
+      }
+      sel.innerHTML = opciones
+        .map(o => `<option value="${escAttr(o.value)}">${escAttr(o.label)}</option>`)
+        .join('');
+      sel.value = CATALOGO_AUDIOS.some(o => o.value === valorActual) ? valorActual : '';
+    }
+
+    function aplicarCatalogoAudio(valor) {
+      if (!esAdmin) return;
+      audioTemporal = '';
+      nombreAudioTemporal = '';
+      edMusica.value = valor;
+      data.musica = valor;
+      document.getElementById('nombreAudioSubido').textContent = valor
+        ? `Seleccionado del catálogo: ${valor}`
+        : 'Sin archivo local seleccionado';
+      configurarReproductor();
     }
 
     function render() {
@@ -588,6 +678,7 @@
       audioTemporal = '';
       nombreAudioTemporal = '';
       edMusica.value = AUDIO_RESPALDO;
+      poblarCatalogoAudio(AUDIO_RESPALDO);
       document.getElementById('nombreAudioSubido').textContent = 'Usando MP3 de prueba';
       data.musica = AUDIO_RESPALDO;
       configurarReproductor();
@@ -674,6 +765,7 @@
       reader.onload = () => {
         audioTemporal = String(reader.result || '');
         edMusica.value = '';
+        poblarCatalogoAudio('');
         if (!edTituloCancion.value.trim()) {
           edTituloCancion.value = file.name.replace(/\.[^.]+$/, '');
         }
@@ -741,6 +833,8 @@
         edPortada.value = data.portada;
         edTituloCancion.value = data.tituloCancion;
         edMusica.value = audioTemporal ? '' : data.musica;
+        poblarCatalogoAudio(audioTemporal ? '' : data.musica);
+        edYoutube.value = data.youtubeUrl || '';
         edWA.value = data.whatsapp;
         edCarta.value = data.carta;
         edFotos.value = (data.fotos || []).join('\n');
@@ -784,6 +878,7 @@
         portada: edPortada.value.trim(),
         tituloCancion: edTituloCancion.value.trim(),
         musica: edMusica.value.trim(),
+        youtubeUrl: edYoutube.value.trim(),
         whatsapp: edWA.value.trim(),
         carta: edCarta.value,
         fotos: edFotos.value.split('\n').map(s => s.trim()).filter(Boolean),
@@ -848,6 +943,7 @@
         portada: edPortada.value.trim(),
         tituloCancion: edTituloCancion.value.trim(),
         musica: musicaFinal,
+        youtubeUrl: edYoutube.value.trim(),
         whatsapp: edWA.value.trim(),
         carta: edCarta.value,
         fotos: edFotos.value.split('\n').map(s => s.trim()).filter(Boolean),
