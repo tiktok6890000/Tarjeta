@@ -21,94 +21,42 @@
       color: var(--text);
       padding: 18px;
     }
-    .wrap {
-      max-width: 640px;
-      margin: 0 auto;
-      display: grid;
-      gap: 16px;
-    }
+    .wrap { max-width: 640px; margin: 0 auto; display: grid; gap: 16px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 18px;
       overflow: hidden;
     }
-    .portada {
-      width: 100%;
-      max-height: 360px;
-      object-fit: cover;
-      display: block;
-      background: #0b1120;
-    }
-    .body {
-      padding: 18px;
-      display: grid;
-      gap: 12px;
-    }
+    .portada { width: 100%; max-height: 360px; object-fit: cover; display: block; background: #0b1120; }
+    .body { padding: 18px; display: grid; gap: 12px; }
     h1 { margin: 0; font-size: 1.5rem; }
     p { margin: 0; color: var(--muted); line-height: 1.5; white-space: pre-line; }
-    .contador {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      text-align: center;
-    }
-    .box {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 6px;
-    }
+    .contador { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+    .box { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; }
     .num { font-size: 1.25rem; font-weight: 700; display: block; }
     .lbl { font-size: 0.72rem; color: var(--muted); }
     .player {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
+      display: flex; align-items: center; gap: 12px;
+      background: #0f172a; border: 1px solid var(--border); border-radius: 14px; padding: 12px;
     }
     .vinilo {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
+      width: 44px; height: 44px; border-radius: 50%; flex: 0 0 auto;
       background: radial-gradient(circle at center, var(--accent) 0 18%, #111827 20% 100%);
-      flex: 0 0 auto;
     }
     .vinilo.girando { animation: girar 3s linear infinite; }
     @keyframes girar { to { transform: rotate(360deg); } }
     button {
-      background: var(--accent);
-      color: #fff;
-      border: 0;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 700;
-      cursor: pointer;
+      background: var(--accent); color: #fff; border: 0; border-radius: 10px;
+      padding: 10px 14px; font-weight: 700; cursor: pointer;
     }
-    .galeria {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-    }
-    .galeria img {
-      width: 100%;
-      height: 160px;
-      object-fit: cover;
-      border-radius: 12px;
-      background: #0b1120;
-    }
+    .galeria { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .galeria img { width: 100%; height: 160px; object-fit: cover; border-radius: 12px; background: #0b1120; }
     .hitos { display: grid; gap: 8px; }
-    .hito {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
+    .hito { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
     .hito strong { display: block; margin-bottom: 4px; }
     .estado { padding: 18px; text-align: center; color: var(--muted); }
+    .aviso { font-size: 0.85rem; color: #fbbf24; background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.35); padding: 10px 12px; border-radius: 12px; }
   </style>
 </head>
 <body>
@@ -134,14 +82,12 @@
       if (timerInterval) clearInterval(timerInterval);
       const inicio = new Date(fechaBase).getTime();
       if (Number.isNaN(inicio)) return;
-
       const tick = () => {
         const diff = Math.max(0, Date.now() - inicio);
         const dias = Math.floor(diff / 86400000);
         const horas = Math.floor((diff % 86400000) / 3600000);
         const min = Math.floor((diff % 3600000) / 60000);
         const seg = Math.floor((diff % 60000) / 1000);
-
         const dEl = document.getElementById("c-dias");
         const hEl = document.getElementById("c-horas");
         const mEl = document.getElementById("c-min");
@@ -151,28 +97,26 @@
         if (mEl) mEl.textContent = String(min).padStart(2, "0");
         if (sEl) sEl.textContent = String(seg).padStart(2, "0");
       };
-
       tick();
       timerInterval = setInterval(tick, 1000);
     }
 
-    function render(data) {
+    function render(data, aviso = "") {
       const titulo = data.titulo || data.nombre || "Nuestra historia";
       const mensaje = data.mensaje || data.dedicatoria || "";
       const portada = data.portada || "";
       const musica = data.musica || "";
       const fotos = Array.isArray(data.fotos) ? data.fotos : [];
       const hitos = Array.isArray(data.hitos) ? data.hitos : [];
-
       document.title = titulo;
 
       app.innerHTML = `
+        ${aviso ? `<div class="aviso">${esc(aviso)}</div>` : ""}
         <article class="card">
           ${portada ? `<img class="portada" src="${esc(portada)}" alt="${esc(titulo)}" />` : ""}
           <div class="body">
             <h1>${esc(titulo)}</h1>
             ${mensaje ? `<p>${esc(mensaje)}</p>` : ""}
-
             ${data.fechaBase ? `
               <div class="contador">
                 <div class="box"><span class="num" id="c-dias">0</span><span class="lbl">Días</span></div>
@@ -181,7 +125,6 @@
                 <div class="box"><span class="num" id="c-seg">00</span><span class="lbl">Seg</span></div>
               </div>
             ` : ""}
-
             ${musica ? `
               <div class="player">
                 <div class="vinilo" id="vinilo"></div>
@@ -197,7 +140,6 @@
             ` : ""}
           </div>
         </article>
-
         ${fotos.length ? `
           <section class="card body">
             <strong>Galería</strong>
@@ -209,7 +151,6 @@
             </div>
           </section>
         ` : ""}
-
         ${hitos.length ? `
           <section class="card body">
             <strong>Momentos</strong>
@@ -248,7 +189,6 @@
             audioEstado.textContent = "No se pudo reproducir el audio";
           }
         });
-
         audio.addEventListener("ended", () => {
           btnPlay.textContent = "Play";
           vinilo.classList.remove("girando");
@@ -258,15 +198,32 @@
     }
 
     async function cargar() {
+      const ruta = `./personas/${encodeURIComponent(id)}.json`;
       try {
-        const res = await fetch(`./personas/${encodeURIComponent(id)}.json?v=${Date.now()}`, {
-          cache: "no-store"
-        });
+        const res = await fetch(`${ruta}?v=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        localStorage.setItem(`capsula_cache_${id}`, JSON.stringify(data));
         render(data);
       } catch (err) {
-        app.innerHTML = `<div class="card estado">No se pudo cargar <strong>personas/${esc(id)}.json</strong> (${esc(err.message)}).</div>`;
+        const cached = localStorage.getItem(`capsula_cache_${id}`);
+        if (cached) {
+          try {
+            render(JSON.parse(cached), `Sin archivo en ${ruta} (${err.message}). Mostrando copia local.`);
+            return;
+          } catch (_) {}
+        }
+        render(
+          {
+            titulo: "Cápsula pendiente",
+            mensaje: `No se encontró ${ruta} en el repositorio.`,
+            fechaBase: "2022-06-15T18:00",
+            musica: "./cancion.mp3",
+            fotos: [],
+            hitos: []
+          },
+          `Error ${err.message}: sube o restaura personas/${id}.json en GitHub.`
+        );
       }
     }
 
