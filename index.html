@@ -3,284 +3,278 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Publicador Cápsula QR - GitHub</title>
+  <title>Cápsula Digital</title>
   <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #e2e8f0;
-      margin: 0;
-      padding: 20px;
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f43f5e;
+      --border: #334155;
     }
-    .panel {
-      max-width: 680px;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px;
+    }
+    .wrap {
+      max-width: 640px;
       margin: 0 auto;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .portada {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      display: block;
+      background: #0b1120;
+    }
+    .body {
+      padding: 18px;
       display: grid;
       gap: 12px;
     }
-    label {
-      font-size: 0.9rem;
-      font-weight: 600;
+    h1 { margin: 0; font-size: 1.5rem; }
+    p { margin: 0; color: var(--muted); line-height: 1.5; }
+    .contador {
       display: grid;
-      gap: 6px;
-    }
-    input, textarea, button {
-      width: 100%;
-      box-sizing: border-box;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 10px 12px;
-      font-size: 0.95rem;
-    }
-    textarea {
-      min-height: 180px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.85rem;
-    }
-    .row {
-      display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
+      text-align: center;
     }
+    .box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+    .num { font-size: 1.25rem; font-weight: 700; display: block; }
+    .lbl { font-size: 0.72rem; color: var(--muted); }
+    .player {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .vinilo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, var(--accent) 0 18%, #111827 20% 100%);
+      flex: 0 0 auto;
+    }
+    .vinilo.girando { animation: girar 3s linear infinite; }
+    @keyframes girar { to { transform: rotate(360deg); } }
     button {
-      background: #2563eb;
-      border-color: #3b82f6;
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
       font-weight: 700;
       cursor: pointer;
     }
-    button.secondary {
-      background: #334155;
-      border-color: #64748b;
-      width: auto;
+    .galeria {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
     }
-    .estado {
-      white-space: pre-wrap;
-      background: #020617;
-      border: 1px solid #334155;
-      border-radius: 8px;
+    .galeria img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 12px;
+      background: #0b1120;
+    }
+    .hitos {
+      display: grid;
+      gap: 8px;
+    }
+    .hito {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
       padding: 12px;
-      font-size: 0.85rem;
-      color: #93c5fd;
+    }
+    .hito strong { display: block; margin-bottom: 4px; }
+    .estado {
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
-  <div class="panel">
-    <h2>Publicar cápsula en GitHub Pages</h2>
-
-    <label>
-      Token GitHub (Fine-grained, solo repo Tarjeta, Contents Read &amp; Write)
-      <div class="row">
-        <input id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off" />
-        <button type="button" class="secondary" id="btnLimpiarToken">Borrar</button>
-      </div>
-    </label>
-
-    <label>
-      ID de la cápsula (genera personas/&lt;id&gt;.json)
-      <input id="capsulaId" type="text" value="persona-1" />
-    </label>
-
-    <label>
-      Audio MP3 (opcional; si Android bloquea el selector, déjalo vacío)
-      <input id="audioFile" type="file" accept="audio/mpeg,.mp3,audio/*" />
-    </label>
-
-    <label>
-      JSON de la cápsula
-      <textarea id="jsonData">{
-  "nombre": "Ejemplo",
-  "fechaBase": "2022-06-15T18:00",
-  "musica": "./cancion.mp3",
-  "portada": "",
-  "fotos": []
-}</textarea>
-    </label>
-
-    <button type="button" id="btnPublicar">Publicar en GitHub</button>
-    <div id="estado" class="estado">Listo.</div>
-  </div>
+  <main class="wrap" id="app">
+    <div class="card estado">Cargando cápsula...</div>
+  </main>
 
   <script>
-    const GITHUB_CONFIG = {
-      owner: "tiktok6890000",
-      repo: "Tarjeta",
-      branch: "main"
-    };
+    const params = new URLSearchParams(window.location.search);
+    const id = (params.get("id") || "persona-1").replace(/[^a-zA-Z0-9_-]/g, "");
+    const app = document.getElementById("app");
+    let timerInterval = null;
 
-    const STORAGE_TOKEN_KEY = "tarjeta_gh_token_v1";
-
-    const elToken = document.getElementById("ghToken");
-    const elId = document.getElementById("capsulaId");
-    const elAudio = document.getElementById("audioFile");
-    const elJson = document.getElementById("jsonData");
-    const elEstado = document.getElementById("estado");
-    const btnPublicar = document.getElementById("btnPublicar");
-    const btnLimpiarToken = document.getElementById("btnLimpiarToken");
-
-    elToken.value = localStorage.getItem(STORAGE_TOKEN_KEY) || "";
-    elToken.addEventListener("input", () => {
-      localStorage.setItem(STORAGE_TOKEN_KEY, elToken.value.trim());
-    });
-
-    btnLimpiarToken.addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_TOKEN_KEY);
-      elToken.value = "";
-      setEstado("Token borrado del navegador.");
-    });
-
-    function setEstado(msg) {
-      elEstado.textContent = msg;
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function utf8ToBase64(str) {
-      const bytes = new TextEncoder().encode(str);
-      let binary = "";
-      for (let i = 0; i < bytes.length; i++) {
-        binary += String.fromCharCode(bytes[i]);
-      }
-      return btoa(binary);
-    }
+    function iniciarContador(fechaBase) {
+      if (timerInterval) clearInterval(timerInterval);
+      const inicio = new Date(fechaBase).getTime();
+      if (Number.isNaN(inicio)) return;
 
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const result = String(reader.result || "");
-          const base64 = result.split(",")[1];
-          if (!base64) {
-            reject(new Error("No se pudo convertir el archivo a base64."));
-            return;
-          }
-          resolve(base64);
-        };
-        reader.onerror = () => reject(reader.error || new Error("Error leyendo archivo."));
-        reader.readAsDataURL(file);
-      });
-    }
+      const tick = () => {
+        const diff = Math.max(0, Date.now() - inicio);
+        const dias = Math.floor(diff / 86400000);
+        const horas = Math.floor((diff % 86400000) / 3600000);
+        const min = Math.floor((diff % 3600000) / 60000);
+        const seg = Math.floor((diff % 60000) / 1000);
 
-    function limpiarNombreArchivo(name) {
-      return name
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-z0-9._-]/g, "_");
-    }
-
-    async function subirArchivoGitHub({ path, contentBase64, message, token }) {
-      const encodedPath = path
-        .split("/")
-        .map(encodeURIComponent)
-        .join("/");
-
-      const url = `https://api.github.com/repos/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/contents/${encodedPath}`;
-      const headers = {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/vnd.github+json",
-        "Content-Type": "application/json"
+        const dEl = document.getElementById("c-dias");
+        const hEl = document.getElementById("c-horas");
+        const mEl = document.getElementById("c-min");
+        const sEl = document.getElementById("c-seg");
+        if (dEl) dEl.textContent = dias;
+        if (hEl) hEl.textContent = String(horas).padStart(2, "0");
+        if (mEl) mEl.textContent = String(min).padStart(2, "0");
+        if (sEl) sEl.textContent = String(seg).padStart(2, "0");
       };
 
-      let sha;
-      const check = await fetch(`${url}?ref=${encodeURIComponent(GITHUB_CONFIG.branch)}`, {
-        headers,
-        cache: "no-store"
-      });
-
-      if (check.ok) {
-        const existing = await check.json();
-        sha = existing.sha;
-      }
-
-      const res = await fetch(url, {
-        method: "PUT",
-        headers,
-        body: JSON.stringify({
-          message,
-          content: contentBase64,
-          branch: GITHUB_CONFIG.branch,
-          ...(sha ? { sha } : {})
-        })
-      });
-
-      if (!res.ok) {
-        const detalle = await res.text();
-        throw new Error(`Falló ${path} (${res.status}): ${detalle}`);
-      }
-
-      return res.json();
+      tick();
+      timerInterval = setInterval(tick, 1000);
     }
 
-    async function publicarCapsula() {
-      const token = elToken.value.trim();
-      const id = elId.value.trim().replace(/[^a-zA-Z0-9_-]/g, "");
-      const audioFile = elAudio.files && elAudio.files[0] ? elAudio.files[0] : null;
+    function render(data) {
+      const titulo = data.titulo || data.nombre || "Nuestra historia";
+      const mensaje = data.mensaje || data.dedicatoria || "";
+      const portada = data.portada || "";
+      const musica = data.musica || "";
+      const fotos = Array.isArray(data.fotos) ? data.fotos : [];
+      const hitos = Array.isArray(data.hitos) ? data.hitos : [];
 
-      if (!token) {
-        setEstado("Falta el token de GitHub.");
-        return;
-      }
-      if (!id) {
-        setEstado("Escribe un ID válido (ejemplo: persona-1).");
-        return;
-      }
+      document.title = titulo;
 
-      let dataObj;
-      try {
-        dataObj = JSON.parse(elJson.value);
-      } catch (err) {
-        setEstado(`JSON inválido: ${err.message}`);
-        return;
-      }
+      app.innerHTML = `
+        <article class="card">
+          ${portada ? `<img class="portada" src="${esc(portada)}" alt="${esc(titulo)}" />` : ""}
+          <div class="body">
+            <h1>${esc(titulo)}</h1>
+            ${mensaje ? `<p>${esc(mensaje)}</p>` : ""}
 
-      btnPublicar.disabled = true;
+            ${data.fechaBase ? `
+              <div class="contador">
+                <div class="box"><span class="num" id="c-dias">0</span><span class="lbl">Días</span></div>
+                <div class="box"><span class="num" id="c-horas">00</span><span class="lbl">Horas</span></div>
+                <div class="box"><span class="num" id="c-min">00</span><span class="lbl">Min</span></div>
+                <div class="box"><span class="num" id="c-seg">00</span><span class="lbl">Seg</span></div>
+              </div>
+            ` : ""}
 
-      try {
-        let rutaMusica = typeof dataObj.musica === "string" ? dataObj.musica : "";
+            ${musica ? `
+              <div class="player">
+                <div class="vinilo" id="vinilo"></div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    ${esc(data.tituloMusica || "Canción especial")}
+                  </div>
+                  <div id="audioEstado" style="font-size:0.8rem;color:var(--muted);">Listo para reproducir</div>
+                </div>
+                <button type="button" id="btnPlay">Play</button>
+                <audio id="audioEl" preload="metadata" src="${esc(musica)}"></audio>
+              </div>
+            ` : ""}
+          </div>
+        </article>
 
-        if (audioFile) {
-          const nombreLimpio = limpiarNombreArchivo(audioFile.name) || "cancion.mp3";
-          setEstado(`Subiendo audio ${nombreLimpio}...`);
-          const audioBase64 = await fileToBase64(audioFile);
-          await subirArchivoGitHub({
-            path: nombreLimpio,
-            contentBase64: audioBase64,
-            message: `Subir audio ${nombreLimpio}`,
-            token
-          });
-          rutaMusica = `./${nombreLimpio}`;
-        }
+        ${fotos.length ? `
+          <section class="card body">
+            <strong>Galería</strong>
+            <div class="galeria">
+              ${fotos.map((src, i) => `<img src="${esc(src)}" alt="Foto ${i + 1}" loading="lazy" />`).join("")}
+            </div>
+          </section>
+        ` : ""}
 
-        const payload = { ...dataObj, musica: rutaMusica };
-        const jsonTexto = JSON.stringify(payload, null, 2);
-        elJson.value = jsonTexto;
+        ${hitos.length ? `
+          <section class="card body">
+            <strong>Momentos</strong>
+            <div class="hitos">
+              ${hitos.map((h) => {
+                if (typeof h === "string") return `<div class="hito">${esc(h)}</div>`;
+                return `<div class="hito"><strong>${esc(h.titulo || h.fecha || "Momento")}</strong><p>${esc(h.texto || h.descripcion || "")}</p></div>`;
+              }).join("")}
+            </div>
+          </section>
+        ` : ""}
+      `;
 
-        const rutaJson = `personas/${id}.json`;
-        setEstado(`Guardando ${rutaJson}...`);
-        await subirArchivoGitHub({
-          path: rutaJson,
-          contentBase64: utf8ToBase64(jsonTexto),
-          message: `Actualizar ${rutaJson}`,
-          token
+      if (data.fechaBase) iniciarContador(data.fechaBase);
+
+      const audio = document.getElementById("audioEl");
+      const btnPlay = document.getElementById("btnPlay");
+      const vinilo = document.getElementById("vinilo");
+      const audioEstado = document.getElementById("audioEstado");
+
+      if (audio && btnPlay) {
+        btnPlay.addEventListener("click", async () => {
+          try {
+            if (audio.paused) {
+              await audio.play();
+              btnPlay.textContent = "Pausa";
+              vinilo.classList.add("girando");
+              audioEstado.textContent = "Reproduciendo";
+            } else {
+              audio.pause();
+              btnPlay.textContent = "Play";
+              vinilo.classList.remove("girando");
+              audioEstado.textContent = "En pausa";
+            }
+          } catch (e) {
+            audioEstado.textContent = "No se pudo reproducir el audio";
+          }
         });
 
-        const urlFinal = `https://${GITHUB_CONFIG.owner}.github.io/${GITHUB_CONFIG.repo}/?id=${encodeURIComponent(id)}`;
-        setEstado(
-          `Publicado con éxito.\nArchivo: ${rutaJson}\nMúsica: ${rutaMusica || "(vacía)"}\nEspera 1-2 min y abre:\n${urlFinal}`
-        );
-      } catch (err) {
-        setEstado(`Error:\n${err.message}`);
-      } finally {
-        btnPublicar.disabled = false;
+        audio.addEventListener("ended", () => {
+          btnPlay.textContent = "Play";
+          vinilo.classList.remove("girando");
+          audioEstado.textContent = "Finalizado";
+        });
       }
     }
 
-    btnPublicar.addEventListener("click", publicarCapsula);
+    async function cargar() {
+      try {
+        const res = await fetch(`./personas/${encodeURIComponent(id)}.json?v=${Date.now()}`, {
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        render(data);
+      } catch (err) {
+        app.innerHTML = `<div class="card estado">No se pudo cargar <strong>personas/${esc(id)}.json</strong> (${esc(err.message)}).</div>`;
+      }
+    }
+
+    cargar();
   </script>
 </body>
 </html>
