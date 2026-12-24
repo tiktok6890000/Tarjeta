@@ -137,13 +137,6 @@
           </div>
           <audio id="audioPlayer" preload="metadata"></audio>
         </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-          <span id="avisoAudioLocal" class="text-slate-400"></span>
-          <a id="enlaceExtraYT" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-amber-300 underline">
-            Ver video en YouTube
-          </a>
-        </div>
       </div>
 
       <a id="enlaceWA" href="#" target="_blank" rel="noopener noreferrer" class="inline-block text-xs px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">
@@ -244,7 +237,7 @@
         <input id="edTituloCancion" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
       </div>
       <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
-        <label class="block text-amber-300 font-semibold">Canción (archivo MP3 / M4A o ruta en repo)</label>
+        <label class="block text-amber-300 font-semibold">Canción (ruta en repo, ej. ./audio/cancion.mp3)</label>
         <input id="edMusica" type="text" placeholder="./audio/cancion.mp3" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
         <div class="flex flex-wrap items-center gap-2">
           <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold cursor-pointer">
@@ -256,10 +249,6 @@
           </button>
         </div>
         <p id="nombreAudioSubido" class="text-[11px] text-slate-400 truncate">Sin archivo local seleccionado</p>
-        <div>
-          <label class="block text-slate-400 mb-1">Enlace externo de YouTube (opcional, solo botón)</label>
-          <input id="edYouTubeExtra" type="text" placeholder="https://youtu.be/..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
-        </div>
       </div>
       <div>
         <label class="block text-slate-400 mb-1">WhatsApp (ej. 50499999999)</label>
@@ -324,7 +313,6 @@
       portada: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80',
       tituloCancion: 'Nuestra canción especial',
       musica: AUDIO_RESPALDO,
-      youtubeExtra: '',
       whatsapp: '50499999999',
       carta: 'Gracias por cada risa, cada viaje y cada día compartido.',
       fotos: [
@@ -501,20 +489,6 @@
         audioEl.load();
         document.getElementById('estadoAudio').textContent = 'Sin canción cargada';
       }
-
-      const aviso = document.getElementById('avisoAudioLocal');
-      aviso.textContent = audioTemporal
-        ? `Guardado en este teléfono: ${nombreAudioTemporal} (súbelo al repo para entrega)`
-        : '';
-
-      const linkYT = document.getElementById('enlaceExtraYT');
-      const ytUrl = String(data.youtubeExtra || '').trim();
-      if (ytUrl) {
-        linkYT.href = ytUrl;
-        linkYT.classList.remove('hidden');
-      } else {
-        linkYT.classList.add('hidden');
-      }
     }
 
     function render() {
@@ -636,7 +610,7 @@
       const file = e.target.files?.[0];
       if (!file) return;
       nombreAudioTemporal = file.name;
-      document.getElementById('nombreAudioSubido').textContent = file.name;
+      document.getElementById('nombreAudioSubido').textContent = `${file.name} (borrador local)`;
 
       const reader = new FileReader();
       reader.onload = () => {
@@ -706,13 +680,12 @@
         edPortada.value = data.portada;
         edTituloCancion.value = data.tituloCancion;
         edMusica.value = audioTemporal ? '' : data.musica;
-        edYouTubeExtra.value = data.youtubeExtra || '';
         edWA.value = data.whatsapp;
         edCarta.value = data.carta;
         edFotos.value = (data.fotos || []).join('\n');
         edHitos.value = (data.hitos || []).map(h => `${h.fecha} | ${h.titulo} | ${h.nota}`).join('\n');
         document.getElementById('nombreAudioSubido').textContent = audioTemporal
-          ? nombreAudioTemporal
+          ? `${nombreAudioTemporal} (borrador local)`
           : 'Sin archivo local seleccionado';
       }
       panelEditor.classList.toggle('hidden', !abrir);
@@ -736,7 +709,6 @@
         portada: edPortada.value.trim(),
         tituloCancion: edTituloCancion.value.trim(),
         musica: musicaFinal,
-        youtubeExtra: edYouTubeExtra.value.trim(),
         whatsapp: edWA.value.trim(),
         carta: edCarta.value,
         fotos: edFotos.value.split('\n').map(s => s.trim()).filter(Boolean),
