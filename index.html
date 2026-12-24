@@ -305,6 +305,9 @@
   <script>
     const PIN_ADMIN = '2026';
     const AUDIO_RESPALDO = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
+    const DB_NAME = 'capsula_qr_db';
+    const DB_STORE = 'audios';
+
     const params = new URLSearchParams(window.location.search);
     let esAdmin = params.get('modo') === 'admin' || sessionStorage.getItem('capsula_admin_ok') === '1';
     let personaId = sanitizarId(params.get('id') || 'persona-1');
@@ -353,6 +356,48 @@
       u.searchParams.delete('modo');
       u.searchParams.set('id', id);
       return u.toString();
+    }
+
+    function abrirDBAudio() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function guardarAudioDB(id, base64, nombre) {
+      const db = await abrirDBAudio();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put({ base64, nombre }, id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function leerAudioDB(id) {
+      const db = await abrirDBAudio();
+      return new Promise((resolve) => {
+        const tx = db.transaction(DB_STORE, 'readonly');
+        const req = tx.objectStore(DB_STORE).get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function borrarAudioDB(id) {
+      const db = await abrirDBAudio();
+      return new Promise((resolve) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
     }
 
     function aplicarEstadoAdmin() {
@@ -415,6 +460,17 @@
       let combinado = fusionarDatos(BASE, remoto);
       if (esAdmin && local) combinado = fusionarDatos(combinado, local);
       data = combinado;
+
+      audioTemporal = '';
+      nombreAudioTemporal = '';
+      if (esAdmin && !data.musica) {
+        const guardadoDB = await leerAudioDB(personaId);
+        if (guardadoDB?.base64) {
+          audioTemporal = guardadoDB.base64;
+          nombreAudioTemporal = guardadoDB.nombre || 'Audio local';
+        }
+      }
+
       render();
       actualizarContador();
     }
@@ -448,7 +504,7 @@
 
       const aviso = document.getElementById('avisoAudioLocal');
       aviso.textContent = audioTemporal
-        ? `Audio local en memoria: ${nombreAudioTemporal} (súbelo al repo para entrega)`
+        ? `Guardado en este teléfono: ${nombreAudioTemporal} (súbelo al repo para entrega)`
         : '';
 
       const linkYT = document.getElementById('enlaceExtraYT');
@@ -662,11 +718,11 @@
       panelEditor.classList.toggle('hidden', !abrir);
     }
 
-    function guardarPersona() {
+    async function guardarPersona() {
       if (!esAdmin) return;
       const nuevoId = sanitizarId(edId.value || personaId);
       const musicaInput = edMusica.value.trim();
-      const musicaFinal = musicaInput || audioTemporal || '';
+      const musicaFinal = musicaInput || '';
       if (musicaInput) {
         audioTemporal = '';
         nombreAudioTemporal = '';
@@ -690,10 +746,23 @@
         }).filter(h => h.titulo || h.nota)
       };
 
+      let guardadoLocalOK = true;
       try {
         localStorage.setItem(keyPersona(nuevoId), JSON.stringify(data));
       } catch {
-        alert('El audio o las fotos son muy pesados para guardar en el navegador; sube el MP3 a GitHub y usa ./audio/archivo.mp3.');
+        guardadoLocalOK = false;
+      }
+
+      try {
+        if (audioTemporal) {
+          await guardarAudioDB(nuevoId, audioTemporal, nombreAudioTemporal || 'cancion.mp3');
+        } else if (musicaInput) {
+          await borrarAudioDB(nuevoId);
+        }
+      } catch {}
+
+      if (!guardadoLocalOK) {
+        alert('Las fotos pesan mucho para localStorage; el audio quedó en este teléfono, pero Exporta el JSON y sube fotos/MP3 a GitHub para entregar.');
       }
 
       const u = new URL(window.location.href);
@@ -723,7 +792,7 @@
         audioTemporal = '';
         nombreAudioTemporal = '';
         data = fusionarDatos(BASE, JSON.parse(r.result));
-        localStorage.setItem(keyPersona(personaId), JSON.stringify(data));
+        try { localStorage.setItem(keyPersona(personaId), JSON.stringify(data)); } catch {}
         render();
         toggleEditor(false);
       };
